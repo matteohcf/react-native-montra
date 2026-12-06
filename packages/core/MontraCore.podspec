@@ -8,7 +8,7 @@ Pod::Spec.new do |s|
   s.summary      = package["description"]
   s.homepage     = package["homepage"]
   s.license      = package["license"]
-  s.authors      = package["author"]
+  s.authors      = "Montra contributors"
 
   s.platforms    = { :ios => "15.0" }
   s.source       = { :git => "https://github.com/matteohcf/react-native-montra.git", :tag => "#{s.version}" }
