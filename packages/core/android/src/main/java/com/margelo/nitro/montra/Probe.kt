@@ -68,7 +68,11 @@ object Probe {
   // Reading the compressed samples from the last keyframe to the end, without decoding, catches it cheaply.
   private fun ensureSamplesReadable(extractor: MediaExtractor, track: Int, format: MediaFormat, durationUs: Long) {
     extractor.selectTrack(track)
-    extractor.seekTo(maxOf(0L, durationUs - 500_000L), MediaExtractor.SEEK_TO_PREVIOUS_SYNC)
+    // An edit list that hides a preroll (Media3's passthrough trim) gives its samples negative times on API <= 35,
+    // while the track duration still counts them.
+    extractor.seekTo(0L, MediaExtractor.SEEK_TO_PREVIOUS_SYNC)
+    val firstSampleUs = minOf(0L, extractor.sampleTime.takeIf { it != -1L } ?: 0L)
+    extractor.seekTo(maxOf(0L, durationUs - 500_000L + firstSampleUs), MediaExtractor.SEEK_TO_PREVIOUS_SYNC)
     var buffer = ByteBuffer.allocate(initialBufferSize(format))
     var lastSampleUs = -1L
     while (true) {
@@ -86,7 +90,7 @@ object Probe {
     }
     // A reader whose data runs out early just stops, so also require the samples to reach the end.
     val frameUs = (1_000_000.0 / frameRateOrDefault(format)).toLong()
-    if (lastSampleUs < 0 || lastSampleUs + frameUs < durationUs - 100_000L) {
+    if (lastSampleUs < 0 || lastSampleUs - firstSampleUs + frameUs < durationUs - 100_000L) {
       throw MontraException(
         UNSUPPORTED_FORMAT,
         "media data is truncated or corrupt (last sample at ${lastSampleUs / 1000} ms of ${durationUs / 1000} ms)",

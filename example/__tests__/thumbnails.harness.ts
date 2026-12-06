@@ -1,6 +1,6 @@
 import { beforeAll, describe, expect, it } from 'react-native-harness';
 import ReactNativeBlobUtil from 'react-native-blob-util';
-import { engine, frameAt, thumbnails, type Thumbnail } from '@montra/core';
+import { engine, frameAt, probe, thumbnails, type Thumbnail } from '@montra/core';
 import { ensureFixture } from './support/fixtures';
 import { rejectsWith } from './support/assert';
 
@@ -34,9 +34,9 @@ describe('thumbnails', () => {
       expect(Math.max(t.width, t.height)).toBeLessThanOrEqual(200);
       expect(t.cached).toBe(false);
     }
-    expect(result.map((t) => t.requestedTimeMs)).toEqual([
-      0, 1000, 2000, 3000, 4000, 5000, 6000, 7000, 8000, 9000,
-    ]);
+    // Evenly spaced over the probed duration, which some ffmpeg builds make 10020 ms.
+    const step = (await probe(uri)).durationMs / 10;
+    expect(result.map((t, i) => Math.abs(t.requestedTimeMs - i * step) <= 1)).toEqual(Array(10).fill(true));
   });
 
   it('thumbnails: second call cached', async () => {

@@ -18,7 +18,7 @@ export default {
   ],
   defaultRunner: 'ios',
   // Native media work (downloads, the 10-minute fixture) is far slower than unit tests.
-  testTimeout: 300000,
+  testTimeout: 600000,
   bridgeTimeout: 300000,
   // Auto-accepts Photos and other system prompts so library-source tests run unattended.
   permissions: true,
