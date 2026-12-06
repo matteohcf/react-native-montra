@@ -1,0 +1,37 @@
+{
+  "name": "montra-root",
+  "private": true,
+  "workspaces": [
+    "packages/*",
+    "example",
+    "example-expo"
+  ],
+  "scripts": {
+    "lint": "eslint . && prettier --check .",
+    "format": "prettier --write . && eslint . --fix",
+    "typecheck": "yarn workspaces foreach -A --exclude montra-root run typecheck",
+    "test": "yarn workspace @montra/core test && yarn workspace @montra/ui test && node --test scripts/*.test.mjs",
+    "nitrogen": "yarn workspace @montra/core nitrogen",
+    "ci": "bash scripts/ci.sh",
+    "fixtures": "node scripts/fixtures.mjs && node scripts/real-fixtures.mjs",
+    "fixtures:heavy": "node scripts/heavy-fixtures.mjs",
+    "stress:ios": "bash scripts/stress.sh ios",
+    "stress:android": "bash scripts/stress.sh android",
+    "test:native:ios": "bash scripts/native-test.sh ios",
+    "test:native:android": "bash scripts/native-test.sh android",
+    "bench:ios": "bash scripts/bench.sh ios",
+    "bench:android": "bash scripts/bench.sh android",
+    "smoke:expo:ios": "bash scripts/expo-smoke.sh ios",
+    "smoke:expo:android": "bash scripts/expo-smoke.sh android",
+    "ci:matrix": "node scripts/matrix.mjs"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.39.1",
+    "eslint": "^9.39.1",
+    "eslint-plugin-react-hooks": "^7.0.1",
+    "prettier": "^3.6.2",
+    "typescript": "^5.9.3",
+    "typescript-eslint": "^8.48.0"
+  },
+  "packageManager": "yarn@4.19.0"
+}

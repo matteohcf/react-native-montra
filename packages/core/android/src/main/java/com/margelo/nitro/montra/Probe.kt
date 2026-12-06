@@ -1,0 +1,146 @@
+package com.margelo.nitro.montra
+
+import android.media.MediaExtractor
+import android.media.MediaFormat
+import android.media.MediaMetadataRetriever
+import android.os.Build
+import com.margelo.nitro.montra.MontraException.Companion.UNSUPPORTED_FORMAT
+import java.nio.ByteBuffer
+import kotlin.math.roundToLong
+
+object Probe {
+  fun run(uri: String): MediaInfo {
+    val source = SourceResolver.resolve(uri)
+    if (source.mimeType?.startsWith("image/") == true) return ImageSource.probe(uri, source)
+    val context = Paths.context
+    val extractor = MediaExtractor()
+    val retriever = MediaMetadataRetriever()
+    try {
+      try {
+        extractor.setDataSource(context, source.uri, null)
+        retriever.setDataSource(context, source.uri)
+      } catch (e: Exception) {
+        throw MontraException(UNSUPPORTED_FORMAT, "cannot read media: ${e.message}", e)
+      }
+      val videoIndex = (0 until extractor.trackCount).firstOrNull { mimeOf(extractor, it).startsWith("video/") }
+        ?: throw MontraException(UNSUPPORTED_FORMAT, "no video track")
+      val hasAudio = (0 until extractor.trackCount).any { mimeOf(extractor, it).startsWith("audio/") }
+      val format = extractor.getTrackFormat(videoIndex)
+
+      val durationUs = retriever.extractMetadata(MediaMetadataRetriever.METADATA_KEY_DURATION)?.toLongOrNull()
+        ?.times(1000) ?: format.longOrNull(MediaFormat.KEY_DURATION) ?: 0L
+      // The video track can end before the container (longer audio); check the video's own end.
+      ensureSamplesReadable(extractor, videoIndex, format, format.longOrNull(MediaFormat.KEY_DURATION) ?: durationUs)
+
+      val width = format.getInteger(MediaFormat.KEY_WIDTH)
+      val height = format.getInteger(MediaFormat.KEY_HEIGHT)
+      val rotation = retriever.extractMetadata(MediaMetadataRetriever.METADATA_KEY_VIDEO_ROTATION)?.toIntOrNull()
+        ?.let { ((it % 360) + 360) % 360 } ?: 0
+      val swap = rotation == 90 || rotation == 270
+
+      return MediaInfo(
+        uri = uri,
+        kind = MediaKind.VIDEO,
+        durationMs = (durationUs / 1000.0).roundToLong().toDouble(),
+        width = width.toDouble(),
+        height = height.toDouble(),
+        uprightWidth = (if (swap) height else width).toDouble(),
+        uprightHeight = (if (swap) width else height).toDouble(),
+        rotation = rotation.toDouble(),
+        fps = frameRate(format, retriever, durationUs),
+        videoCodec = codecName(format.getString(MediaFormat.KEY_MIME) ?: ""),
+        hasAudio = hasAudio,
+        isHDR = isHDR(format),
+        fileSize = source.fileSize.toDouble(),
+        mimeType = source.mimeType ?: "video/mp4",
+      )
+    } catch (e: MontraException) {
+      throw e
+    } catch (e: Exception) {
+      throw MontraException(UNSUPPORTED_FORMAT, "cannot read media: ${e.message}", e)
+    } finally {
+      extractor.release()
+      retriever.release()
+    }
+  }
+
+  // A file whose index is intact but whose media data is cut off (a partial download) opens fine.
+  // Reading the compressed samples from the last keyframe to the end, without decoding, catches it cheaply.
+  private fun ensureSamplesReadable(extractor: MediaExtractor, track: Int, format: MediaFormat, durationUs: Long) {
+    extractor.selectTrack(track)
+    extractor.seekTo(maxOf(0L, durationUs - 500_000L), MediaExtractor.SEEK_TO_PREVIOUS_SYNC)
+    var buffer = ByteBuffer.allocate(initialBufferSize(format))
+    var lastSampleUs = -1L
+    while (true) {
+      val needed = if (Build.VERSION.SDK_INT >= 28) extractor.sampleSize else -1L
+      if (needed > buffer.capacity()) buffer = ByteBuffer.allocate(needed.toInt())
+      val size = try {
+        extractor.readSampleData(buffer, 0)
+      } catch (e: Exception) {
+        -1
+      }
+      if (size < 0) break
+      // Samples come in decode order; with B-frames the last one read is not the latest shown.
+      lastSampleUs = maxOf(lastSampleUs, extractor.sampleTime)
+      extractor.advance()
+    }
+    // A reader whose data runs out early just stops, so also require the samples to reach the end.
+    val frameUs = (1_000_000.0 / frameRateOrDefault(format)).toLong()
+    if (lastSampleUs < 0 || lastSampleUs + frameUs < durationUs - 100_000L) {
+      throw MontraException(
+        UNSUPPORTED_FORMAT,
+        "media data is truncated or corrupt (last sample at ${lastSampleUs / 1000} ms of ${durationUs / 1000} ms)",
+      )
+    }
+  }
+
+  // Keyframes of 4K/8K camera video exceed any small fixed buffer; below API 28 the extractor cannot report
+  // sample sizes, so fall back to an uncompressed frame, which no compressed sample exceeds.
+  private fun initialBufferSize(format: MediaFormat): Int {
+    if (format.containsKey(MediaFormat.KEY_MAX_INPUT_SIZE)) {
+      val declared = format.getInteger(MediaFormat.KEY_MAX_INPUT_SIZE)
+      if (declared > 0) return declared
+    }
+    if (Build.VERSION.SDK_INT >= 28) return 1024 * 1024
+    return format.getInteger(MediaFormat.KEY_WIDTH) * format.getInteger(MediaFormat.KEY_HEIGHT) * 3 / 2 + 65_536
+  }
+
+  private fun frameRateOrDefault(format: MediaFormat): Double {
+    if (!format.containsKey(MediaFormat.KEY_FRAME_RATE)) return 30.0
+    val fps = runCatching { format.getInteger(MediaFormat.KEY_FRAME_RATE).toDouble() }
+      .recoverCatching { format.getFloat(MediaFormat.KEY_FRAME_RATE).toDouble() }
+      .getOrDefault(30.0)
+    return if (fps > 0) fps else 30.0
+  }
+
+  private fun frameRate(format: MediaFormat, retriever: MediaMetadataRetriever, durationUs: Long): Double {
+    if (format.containsKey(MediaFormat.KEY_FRAME_RATE)) {
+      runCatching { return format.getInteger(MediaFormat.KEY_FRAME_RATE).toDouble() }
+      runCatching { return format.getFloat(MediaFormat.KEY_FRAME_RATE).toDouble() }
+    }
+    if (Build.VERSION.SDK_INT >= 28 && durationUs > 0) {
+      val frames = retriever.extractMetadata(MediaMetadataRetriever.METADATA_KEY_VIDEO_FRAME_COUNT)?.toDoubleOrNull()
+      if (frames != null) return frames / (durationUs / 1_000_000.0)
+    }
+    return 0.0
+  }
+
+  private fun codecName(mime: String): String = when (mime) {
+    MediaFormat.MIMETYPE_VIDEO_AVC -> "h264"
+    MediaFormat.MIMETYPE_VIDEO_HEVC -> "hevc"
+    MediaFormat.MIMETYPE_VIDEO_VP9 -> "vp9"
+    MediaFormat.MIMETYPE_VIDEO_AV1 -> "av1"
+    else -> mime.removePrefix("video/")
+  }
+
+  private fun isHDR(format: MediaFormat): Boolean {
+    if (!format.containsKey(MediaFormat.KEY_COLOR_TRANSFER)) return false
+    val transfer = format.getInteger(MediaFormat.KEY_COLOR_TRANSFER)
+    return transfer == MediaFormat.COLOR_TRANSFER_HLG || transfer == MediaFormat.COLOR_TRANSFER_ST2084
+  }
+
+  private fun mimeOf(extractor: MediaExtractor, index: Int): String =
+    extractor.getTrackFormat(index).getString(MediaFormat.KEY_MIME) ?: ""
+
+  private fun MediaFormat.longOrNull(key: String): Long? = if (containsKey(key)) getLong(key) else null
+}

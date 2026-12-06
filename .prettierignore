@@ -1,0 +1,10 @@
+**/nitrogen/generated
+example/ios
+example/android
+.yarn
+.superpowers
+fixtures/generated
+*.md
+example/vendor
+.bundle
+example/.harness/

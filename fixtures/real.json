@@ -1,0 +1,29 @@
+{
+  "source": "NASA Image and Video Library (images.nasa.gov). NASA media is public domain; it does not imply NASA endorsement.",
+  "files": [
+    {
+      "file": "real_iss_320p15.mp4",
+      "url": "https://images-assets.nasa.gov/video/Earth%20Views%20from%20the%20International%20Space%20Station/Earth%20Views%20from%20the%20International%20Space%20Station~mobile.mp4",
+      "sha256": "a7b128374f7493d076f75dbdbd88751b3c8378b83490bca9454d62cfa67f68c6",
+      "note": "320x180 15 fps H.264 Constrained Baseline, HE-AACv2 22.05 kHz, 200 s"
+    },
+    {
+      "file": "real_iss_720p5994.mp4",
+      "url": "https://images-assets.nasa.gov/video/Earth%20Views%20from%20the%20International%20Space%20Station/Earth%20Views%20from%20the%20International%20Space%20Station~large.mp4",
+      "sha256": "94e7a18cc6b6ceb1db167e895caf525b818e46a493f7154e60bcf9e8a284a443",
+      "note": "1280x720 59.94 fps H.264 High with B-frames, AAC-LC 48 kHz, 200 s, 120 MB"
+    },
+    {
+      "file": "real_iss_helmet_20mp.jpg",
+      "url": "https://images-assets.nasa.gov/image/iss059e002710/iss059e002710~orig.jpg",
+      "sha256": "e7ffb84fab4663b8be7a9b07c68dd159ae1faad8246fb507959e64b546d92ed4",
+      "note": "5568x3712 camera JPEG with EXIF"
+    },
+    {
+      "file": "real_iss_sunrise_portrait_20mp.jpg",
+      "url": "https://images-assets.nasa.gov/image/iss063e052528/iss063e052528~orig.jpg",
+      "sha256": "2f6622ef0bb2ff109873f5bc06901b66a0514fa1e913001488d667cee4c9f976",
+      "note": "3712x5568 portrait camera JPEG with EXIF"
+    }
+  ]
+}

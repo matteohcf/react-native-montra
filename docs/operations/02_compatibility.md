@@ -1,0 +1,58 @@
+# Compatibility
+
+## Requirements
+
+| | `@montra/core` | `@montra/ui` |
+|---|---|---|
+| React Native | ≥ 0.81, New Architecture only | same |
+| `react-native-nitro-modules` | ≥ 0.37 (generated with nitrogen 0.37.2) | — |
+| `react-native-reanimated` / `react-native-worklets` | — | ≥ 4 / ≥ 0.5, a pair that supports the app's React Native |
+| `react-native-gesture-handler` | — | ≥ 3 (uses the hook API: `usePanGesture`) |
+| iOS | ≥ 15.1 | same |
+| Android | minSdk 24, compileSdk 36 (Media3 1.11) | same |
+
+`@montra/core` works without any UI library. Apps that use only the engine do not need Reanimated, Worklets or Gesture Handler.
+
+## Expo
+
+Dev builds only: Expo Go has no Montra native code. Add the config plugin:
+
+```json
+{ "expo": { "plugins": [["@montra/core", { "photosPermission": "Edit videos from your library" }]] } }
+```
+
+The plugin:
+- raises `android.compileSdkVersion` to 36 and `android.minSdkVersion` to 24;
+- raises `ios.deploymentTarget` to 15.1.
+
+It never lowers a value set by the app or by `expo-build-properties`. `photosPermission` sets `NSPhotoLibraryUsageDescription`, which is needed for `ph://` sources; an existing value is kept. Without the option, the plist is untouched.
+
+[example-expo](../../example-expo) is an SDK 58 app. `yarn smoke:expo:ios` / `yarn smoke:expo:android` build it, run every engine entry point once, and screenshot the editor.
+
+## Matrix
+
+`yarn ci:matrix` (`node scripts/matrix.mjs [--only <id>] [--platform ios|android]`):
+1. packs both packages and checks the tarball contents;
+2. for each entry, creates a throwaway app in the temp directory, installs the tarballs, builds for the booted simulator and emulator, and waits for the `MONTRA_SMOKE` line;
+3. deletes the app and its `MatrixApp-*` DerivedData.
+
+- **Disk floor.** An entry peaks at about 12 GB. The runner stops before an entry would leave less than 50 GB free.
+- **Entries.** They live in `ENTRIES` in [scripts/matrix.mjs](../../scripts/matrix.mjs):
+  - `rn-latest`: RN 0.88 with the newest UI dependencies;
+  - `rn-latest-core-only`: RN 0.88, engine only;
+  - `rn-0.81`: RN 0.81 with Reanimated 4.1 and Worklets 0.8, plus the upgrades below (Gesture Handler 3, nitro-modules 0.37);
+  - `expo-58`;
+  - `expo-54`.
+
+Last run:
+
+<!-- matrix:start -->
+Not run yet: the development machine was below the disk floor when the matrix landed.
+<!-- matrix:end -->
+
+## Upgrading an RN 0.81 app
+
+An app on RN 0.81 with Gesture Handler 2 and nitro-modules < 0.37:
+- **Core.** Bump `react-native-nitro-modules` to ≥ 0.37. Nitro's generated code must match the runtime, so an older runtime is not supported.
+- **UI.** Also bump `react-native-gesture-handler` to 3. `@montra/ui` uses the v3 hook API and has no Gesture Handler 2 path. With Gesture Handler 2 installed anyway, the first gesture component throws an error that names this requirement.
+- **Reanimated and Worklets.** Keep the pair the app already uses, as long as Reanimated is 4.x.

@@ -1,0 +1,5 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+  xmlns:tools="http://schemas.android.com/tools">
+  <!-- heifwriter declares minSdk 29; it is only used on API 29+ (ImageProcessor.writableFormats). -->
+  <uses-sdk tools:overrideLibrary="androidx.heifwriter" />
+</manifest>

@@ -1,0 +1,12 @@
+{
+  "expo": {
+    "name": "Montra Expo",
+    "slug": "montra-expo",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "newArchEnabled": true,
+    "ios": { "bundleIdentifier": "com.montra.expo" },
+    "android": { "package": "com.montra.expo" },
+    "plugins": [["@montra/core", { "photosPermission": "Montra edits videos and photos from your library." }]]
+  }
+}

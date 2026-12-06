@@ -1,0 +1,43 @@
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+  id-token: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          registry-url: https://registry.npmjs.org
+      - run: corepack enable
+      - run: yarn install --immutable
+      - run: yarn lint && yarn typecheck && yarn test
+      - name: Check the tag matches the packages
+        run: |
+          for p in core ui; do
+            v=$(node -p "require('./packages/$p/package.json').version")
+            [ "v$v" = "$GITHUB_REF_NAME" ] || { echo "packages/$p is $v, tag is $GITHUB_REF_NAME"; exit 1; }
+          done
+      # yarn pack rewrites workspace: ranges; npm publish adds provenance (needs a public repo).
+      # Versions already on npm are skipped, so a failed run can be re-run.
+      - name: Publish
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+        run: |
+          for p in core ui; do
+            v=$(node -p "require('./packages/$p/package.json').version")
+            if npm view "@montra/$p@$v" version >/dev/null 2>&1; then echo "@montra/$p@$v already published"; continue; fi
+            (cd packages/$p && yarn pack -o package.tgz && npm publish package.tgz --access public --provenance)
+          done
+      - name: GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1 || gh release create "$GITHUB_REF_NAME" --generate-notes --verify-tag

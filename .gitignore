@@ -1,0 +1,19 @@
+node_modules/
+.DS_Store
+.yarn/*
+!.yarn/releases
+.superpowers/
+fixtures/generated/
+*.log
+example/vendor/
+
+# native build outputs
+**/android/.cxx/
+**/android/build/
+**/.gradle/
+example/ios/build/
+example/ios/Pods/
+example/.harness/
+fixtures/heavy/
+*.tgz
+docs/superpowers/

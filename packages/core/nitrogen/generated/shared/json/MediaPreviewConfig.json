@@ -1,0 +1,24 @@
+{
+  "uiViewClassName": "MediaPreview",
+  "supportsRawText": false,
+  "bubblingEventTypes": {},
+  "directEventTypes": {},
+  "validAttributes": {
+    "uri": true,
+    "startMs": true,
+    "endMs": true,
+    "muted": true,
+    "paused": true,
+    "speed": true,
+    "clipX": true,
+    "clipY": true,
+    "clipWidth": true,
+    "clipHeight": true,
+    "transform": true,
+    "colorMatrix": true,
+    "onReady": true,
+    "onTimeUpdate": true,
+    "onError": true,
+    "hybridRef": true
+  }
+}

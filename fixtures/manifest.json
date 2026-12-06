@@ -1,0 +1,559 @@
+{
+  "fixtures": [
+    {
+      "file": "h264_1080p30_10s.mp4",
+      "expect": {
+        "width": 1920,
+        "height": 1080,
+        "uprightWidth": 1920,
+        "uprightHeight": 1080,
+        "rotation": 0,
+        "videoCodec": "h264",
+        "hasAudio": true,
+        "isHDR": false,
+        "fps": 30,
+        "durationMs": 10000,
+        "durationToleranceMs": 100
+      }
+    },
+    {
+      "file": "h264_rot90_6s.mp4",
+      "expect": {
+        "width": 1920,
+        "height": 1080,
+        "uprightWidth": 1080,
+        "uprightHeight": 1920,
+        "rotation": 90,
+        "videoCodec": "h264",
+        "hasAudio": true,
+        "isHDR": false,
+        "fps": 30,
+        "durationMs": 6000,
+        "durationToleranceMs": 100
+      }
+    },
+    {
+      "file": "hevc_1080p30_5s.mp4",
+      "expect": {
+        "width": 1920,
+        "height": 1080,
+        "rotation": 0,
+        "videoCodec": "hevc",
+        "hasAudio": true,
+        "isHDR": false,
+        "fps": 30,
+        "durationMs": 5000,
+        "durationToleranceMs": 100
+      }
+    },
+    {
+      "file": "h264_noaudio_5s.mp4",
+      "expect": {
+        "width": 1280,
+        "height": 720,
+        "rotation": 0,
+        "videoCodec": "h264",
+        "hasAudio": false,
+        "isHDR": false,
+        "fps": 30,
+        "durationMs": 5000,
+        "durationToleranceMs": 100
+      }
+    },
+    {
+      "file": "h264_vfr_6s.mp4",
+      "expect": {
+        "width": 1280,
+        "height": 720,
+        "rotation": 0,
+        "videoCodec": "h264",
+        "hasAudio": true,
+        "isHDR": false,
+        "durationMs": 6000,
+        "durationToleranceMs": 150
+      }
+    },
+    {
+      "file": "h264_offset_10s.mp4",
+      "expect": {
+        "width": 1280,
+        "height": 720,
+        "rotation": 0,
+        "videoCodec": "h264",
+        "hasAudio": true,
+        "isHDR": false,
+        "durationMs": 10016,
+        "durationToleranceMs": 100
+      }
+    },
+    {
+      "file": "hevc_hlg10_5s.mov",
+      "expect": {
+        "width": 1920,
+        "height": 1080,
+        "rotation": 0,
+        "videoCodec": "hevc",
+        "hasAudio": true,
+        "isHDR": true,
+        "fps": 30,
+        "durationMs": 5000,
+        "durationToleranceMs": 100
+      }
+    },
+    {
+      "file": "hevc_pq10_2s.mov",
+      "expect": {
+        "width": 1280,
+        "height": 720,
+        "rotation": 0,
+        "videoCodec": "hevc",
+        "hasAudio": false,
+        "isHDR": true,
+        "fps": 30,
+        "durationMs": 2000,
+        "durationToleranceMs": 100
+      }
+    },
+    {
+      "file": "h264_360p_10min.mp4",
+      "expect": {
+        "width": 640,
+        "height": 360,
+        "rotation": 0,
+        "videoCodec": "h264",
+        "hasAudio": true,
+        "isHDR": false,
+        "fps": 30,
+        "durationMs": 600000,
+        "durationToleranceMs": 150
+      }
+    },
+    {
+      "file": "video con spazio è.mp4",
+      "copyOf": "h264_1080p30_10s.mp4",
+      "expect": {
+        "width": 1920,
+        "height": 1080,
+        "rotation": 0,
+        "videoCodec": "h264",
+        "hasAudio": true,
+        "isHDR": false,
+        "fps": 30,
+        "durationMs": 10000,
+        "durationToleranceMs": 100
+      }
+    },
+    {
+      "file": "h264_360p_gop10s_20s.mp4",
+      "expect": {
+        "width": 640,
+        "height": 360,
+        "rotation": 0,
+        "videoCodec": "h264",
+        "hasAudio": false,
+        "isHDR": false,
+        "fps": 30,
+        "durationMs": 20000,
+        "durationToleranceMs": 100
+      }
+    },
+    {
+      "file": "h264_60fps_gop240_4s.mp4",
+      "expect": {
+        "width": 1280,
+        "height": 720,
+        "uprightWidth": 1280,
+        "uprightHeight": 720,
+        "rotation": 0,
+        "videoCodec": "h264",
+        "hasAudio": false,
+        "isHDR": false,
+        "fps": 60,
+        "durationMs": 4000,
+        "durationToleranceMs": 100
+      }
+    },
+    {
+      "file": "h264_4k_noise_keyframe.mp4",
+      "expect": {
+        "width": 3840,
+        "height": 2160,
+        "uprightWidth": 3840,
+        "uprightHeight": 2160,
+        "rotation": 0,
+        "videoCodec": "h264",
+        "hasAudio": false,
+        "isHDR": false,
+        "fps": 1,
+        "durationMs": 1000,
+        "durationToleranceMs": 100
+      }
+    },
+    {
+      "file": "quadrants_1280x720_3s.mp4",
+      "expect": {
+        "width": 1280,
+        "height": 720,
+        "uprightWidth": 1280,
+        "uprightHeight": 720,
+        "rotation": 0,
+        "videoCodec": "h264",
+        "hasAudio": true,
+        "isHDR": false,
+        "fps": 30,
+        "durationMs": 3000,
+        "durationToleranceMs": 100
+      }
+    },
+    {
+      "file": "quadrants_bt709_3s.mp4",
+      "expect": {
+        "width": 1280,
+        "height": 720,
+        "uprightWidth": 1280,
+        "uprightHeight": 720,
+        "rotation": 0,
+        "videoCodec": "h264",
+        "hasAudio": true,
+        "isHDR": false,
+        "fps": 30,
+        "durationMs": 3000,
+        "durationToleranceMs": 100
+      }
+    },
+    {
+      "file": "quadrants_rot90_3s.mp4",
+      "expect": {
+        "width": 1280,
+        "height": 720,
+        "uprightWidth": 720,
+        "uprightHeight": 1280,
+        "rotation": 90,
+        "videoCodec": "h264",
+        "hasAudio": true,
+        "isHDR": false,
+        "fps": 30,
+        "durationMs": 3000,
+        "durationToleranceMs": 100
+      }
+    },
+    {
+      "file": "corrupt_truncated.mp4",
+      "truncateOf": "h264_1080p30_10s.mp4",
+      "truncateBytes": 65536,
+      "expectError": "UNSUPPORTED_FORMAT"
+    },
+    {
+      "file": "corrupt_tail_truncated.mp4",
+      "truncateOf": "h264_60fps_gop240_4s.mp4",
+      "truncateFraction": 0.8,
+      "expectError": "UNSUPPORTED_FORMAT"
+    },
+    {
+      "file": "img_quadrants_1200x800.jpg",
+      "image": true,
+      "expect": {
+        "kind": "image",
+        "width": 1200,
+        "height": 800,
+        "uprightWidth": 1200,
+        "uprightHeight": 800,
+        "rotation": 0,
+        "durationMs": 0,
+        "durationToleranceMs": 0,
+        "fps": 0,
+        "hasAudio": false,
+        "isHDR": false,
+        "videoCodec": "",
+        "mimeType": "image/jpeg"
+      }
+    },
+    {
+      "file": "img_quadrants_1200x800.png",
+      "image": true,
+      "expect": {
+        "kind": "image",
+        "width": 1200,
+        "height": 800,
+        "uprightWidth": 1200,
+        "uprightHeight": 800,
+        "rotation": 0,
+        "durationMs": 0,
+        "durationToleranceMs": 0,
+        "fps": 0,
+        "hasAudio": false,
+        "isHDR": false,
+        "videoCodec": "",
+        "mimeType": "image/png"
+      }
+    },
+    {
+      "file": "img_quadrants_1200x800.webp",
+      "image": true,
+      "expect": {
+        "kind": "image",
+        "width": 1200,
+        "height": 800,
+        "uprightWidth": 1200,
+        "uprightHeight": 800,
+        "rotation": 0,
+        "durationMs": 0,
+        "durationToleranceMs": 0,
+        "fps": 0,
+        "hasAudio": false,
+        "isHDR": false,
+        "videoCodec": "",
+        "mimeType": "image/webp"
+      }
+    },
+    {
+      "file": "img_quadrants_1200x800.heic",
+      "image": true,
+      "heicOf": "img_quadrants_1200x800.png",
+      "expect": {
+        "kind": "image",
+        "width": 1200,
+        "height": 800,
+        "uprightWidth": 1200,
+        "uprightHeight": 800,
+        "rotation": 0,
+        "durationMs": 0,
+        "durationToleranceMs": 0,
+        "fps": 0,
+        "hasAudio": false,
+        "isHDR": false,
+        "videoCodec": "",
+        "mimeType": "image/heic"
+      }
+    },
+    {
+      "file": "img_quadrants_exif6.jpg",
+      "image": true,
+      "exifOf": "img_quadrants_1200x800.jpg",
+      "orientation": 6,
+      "expect": {
+        "kind": "image",
+        "width": 1200,
+        "height": 800,
+        "uprightWidth": 800,
+        "uprightHeight": 1200,
+        "rotation": 90,
+        "durationMs": 0,
+        "durationToleranceMs": 0,
+        "fps": 0,
+        "hasAudio": false,
+        "isHDR": false,
+        "videoCodec": "",
+        "mimeType": "image/jpeg"
+      }
+    },
+    {
+      "file": "img_quadrants_exif5.jpg",
+      "image": true,
+      "exifOf": "img_quadrants_1200x800.jpg",
+      "orientation": 5,
+      "expect": {
+        "kind": "image",
+        "width": 1200,
+        "height": 800,
+        "uprightWidth": 800,
+        "uprightHeight": 1200,
+        "rotation": 90,
+        "durationMs": 0,
+        "durationToleranceMs": 0,
+        "fps": 0,
+        "hasAudio": false,
+        "isHDR": false,
+        "videoCodec": "",
+        "mimeType": "image/jpeg"
+      }
+    },
+    {
+      "file": "img_alpha_400x400.png",
+      "image": true,
+      "expect": {
+        "kind": "image",
+        "width": 400,
+        "height": 400,
+        "uprightWidth": 400,
+        "uprightHeight": 400,
+        "rotation": 0,
+        "durationMs": 0,
+        "durationToleranceMs": 0,
+        "fps": 0,
+        "hasAudio": false,
+        "isHDR": false,
+        "videoCodec": "",
+        "mimeType": "image/png"
+      }
+    },
+    {
+      "file": "img_48mp.jpg",
+      "image": true,
+      "expect": {
+        "kind": "image",
+        "width": 8000,
+        "height": 6000,
+        "uprightWidth": 8000,
+        "uprightHeight": 6000,
+        "rotation": 0,
+        "durationMs": 0,
+        "durationToleranceMs": 0,
+        "fps": 0,
+        "hasAudio": false,
+        "isHDR": false,
+        "videoCodec": "",
+        "mimeType": "image/jpeg"
+      }
+    },
+    {
+      "file": "img_1x1.png",
+      "image": true,
+      "expect": {
+        "kind": "image",
+        "width": 1,
+        "height": 1,
+        "uprightWidth": 1,
+        "uprightHeight": 1,
+        "rotation": 0,
+        "durationMs": 0,
+        "durationToleranceMs": 0,
+        "fps": 0,
+        "hasAudio": false,
+        "isHDR": false,
+        "videoCodec": "",
+        "mimeType": "image/png"
+      }
+    },
+    {
+      "file": "img_pano_12000x1500.jpg",
+      "image": true,
+      "expect": {
+        "kind": "image",
+        "width": 12000,
+        "height": 1500,
+        "uprightWidth": 12000,
+        "uprightHeight": 1500,
+        "rotation": 0,
+        "durationMs": 0,
+        "durationToleranceMs": 0,
+        "fps": 0,
+        "hasAudio": false,
+        "isHDR": false,
+        "videoCodec": "",
+        "mimeType": "image/jpeg"
+      }
+    },
+    {
+      "file": "img_16bit_600x400.png",
+      "image": true,
+      "expect": {
+        "kind": "image",
+        "width": 600,
+        "height": 400,
+        "uprightWidth": 600,
+        "uprightHeight": 400,
+        "rotation": 0,
+        "durationMs": 0,
+        "durationToleranceMs": 0,
+        "fps": 0,
+        "hasAudio": false,
+        "isHDR": false,
+        "videoCodec": "",
+        "mimeType": "image/png"
+      }
+    },
+    {
+      "file": "img_gray_600x400.jpg",
+      "image": true,
+      "expect": {
+        "kind": "image",
+        "width": 600,
+        "height": 400,
+        "uprightWidth": 600,
+        "uprightHeight": 400,
+        "rotation": 0,
+        "durationMs": 0,
+        "durationToleranceMs": 0,
+        "fps": 0,
+        "hasAudio": false,
+        "isHDR": false,
+        "videoCodec": "",
+        "mimeType": "image/jpeg"
+      }
+    },
+    {
+      "file": "img_progressive_1200x800.jpg",
+      "image": true,
+      "progressiveOf": "img_quadrants_1200x800.jpg",
+      "expect": {
+        "kind": "image",
+        "width": 1200,
+        "height": 800,
+        "uprightWidth": 1200,
+        "uprightHeight": 800,
+        "rotation": 0,
+        "durationMs": 0,
+        "durationToleranceMs": 0,
+        "fps": 0,
+        "hasAudio": false,
+        "isHDR": false,
+        "videoCodec": "",
+        "mimeType": "image/jpeg"
+      }
+    },
+    {
+      "file": "img_anim_200x200.gif",
+      "image": true,
+      "expect": {
+        "kind": "image",
+        "width": 200,
+        "height": 200,
+        "uprightWidth": 200,
+        "uprightHeight": 200,
+        "rotation": 0,
+        "durationMs": 0,
+        "durationToleranceMs": 0,
+        "fps": 0,
+        "hasAudio": false,
+        "isHDR": false,
+        "videoCodec": "",
+        "mimeType": "image/gif"
+      }
+    },
+    {
+      "file": "img_alpha_400x400.webp",
+      "image": true,
+      "webpOf": "img_alpha_400x400.png",
+      "expect": {
+        "kind": "image",
+        "width": 400,
+        "height": 400,
+        "uprightWidth": 400,
+        "uprightHeight": 400,
+        "rotation": 0,
+        "durationMs": 0,
+        "durationToleranceMs": 0,
+        "fps": 0,
+        "hasAudio": false,
+        "isHDR": false,
+        "videoCodec": "",
+        "mimeType": "image/webp"
+      }
+    },
+    {
+      "file": "h264_360p_aac320_10s.mp4",
+      "expect": {
+        "width": 640,
+        "height": 360,
+        "rotation": 0,
+        "videoCodec": "h264",
+        "hasAudio": true,
+        "isHDR": false,
+        "fps": 30,
+        "durationMs": 10000,
+        "durationToleranceMs": 100
+      }
+    }
+  ]
+}

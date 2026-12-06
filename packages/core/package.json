@@ -1,0 +1,72 @@
+{
+  "name": "@montra/core",
+  "version": "0.1.0",
+  "description": "Headless video and photo editing engine for React Native (trim, crop, rotate, export) on native platform encoders.",
+  "main": "src/index.ts",
+  "types": "src/index.ts",
+  "react-native": "src/index.ts",
+  "source": "src/index.ts",
+  "files": [
+    "src",
+    "!src/**/__tests__",
+    "nitrogen",
+    "nitro.json",
+    "android/build.gradle",
+    "android/fix-prefab.gradle",
+    "android/gradle.properties",
+    "android/CMakeLists.txt",
+    "android/src",
+    "ios/**/*.{h,m,mm,swift}",
+    "*.podspec",
+    "app.plugin.js",
+    "plugin",
+    "README.md"
+  ],
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/matteohcf/react-native-montra.git",
+    "directory": "packages/core"
+  },
+  "scripts": {
+    "nitrogen": "sh -c 'out=$(nitrogen 2>&1); echo \"$out\"; ! echo \"$out\" | grep -q \"❌\"'",
+    "typecheck": "tsc --noEmit",
+    "test": "jest"
+  },
+  "peerDependencies": {
+    "react": "*",
+    "react-native": ">=0.81.0",
+    "react-native-nitro-modules": ">=0.37.0"
+  },
+  "devDependencies": {
+    "@types/jest": "^29.5.14",
+    "@types/react": "19.3.3",
+    "jest": "^29.7.0",
+    "nitrogen": "0.37.2",
+    "react": "19.3.0",
+    "react-native": "0.88.1",
+    "react-native-nitro-modules": "0.37.2",
+    "ts-jest": "^29.4.0",
+    "typescript": "^5.9.3"
+  },
+  "homepage": "https://github.com/matteohcf/react-native-montra#readme",
+  "keywords": [
+    "react-native",
+    "video",
+    "video-editor",
+    "photo-editor",
+    "image-editor",
+    "trim",
+    "crop",
+    "compress",
+    "transcode",
+    "avfoundation",
+    "media3",
+    "nitro",
+    "expo"
+  ],
+  "bugs": "https://github.com/matteohcf/react-native-montra/issues",
+  "publishConfig": {
+    "access": "public"
+  }
+}
