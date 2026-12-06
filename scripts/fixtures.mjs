@@ -18,6 +18,7 @@ import { fileURLToPath } from 'node:url';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const outDir = join(root, 'fixtures', 'generated');
+const mac = process.platform === 'darwin';
 const manifest = JSON.parse(readFileSync(join(root, 'fixtures', 'manifest.json'), 'utf8'));
 
 const video = (size, rate = 30) => ['-f', 'lavfi', '-i', `testsrc2=size=${size}:rate=${rate}`];
@@ -304,9 +305,10 @@ function generate(entry, path) {
     return;
   }
   if (entry.heicOf) {
-    execFileSync('sips', ['-s', 'format', 'heic', join(outDir, entry.heicOf), '--out', path], {
-      stdio: 'ignore',
-    });
+    const from = join(outDir, entry.heicOf);
+    // sips on macOS; libheif's heif-enc on Linux CI.
+    if (mac) execFileSync('sips', ['-s', 'format', 'heic', from, '--out', path], { stdio: 'ignore' });
+    else execFileSync('heif-enc', ['-q', '90', from, '-o', path], { stdio: 'ignore' });
     return;
   }
   if (entry.truncateOf) {
@@ -378,6 +380,13 @@ function probe(path) {
 }
 
 function imageSize(path) {
+  if (!mac) {
+    const [width, height] = execFileSync('identify', ['-format', '%w %h\n', path])
+      .toString()
+      .split('\n')[0]
+      .split(' ');
+    return { width: Number(width), height: Number(height) };
+  }
   const out = execFileSync('sips', ['-g', 'pixelWidth', '-g', 'pixelHeight', path]).toString();
   return {
     width: Number(/pixelWidth: (\d+)/.exec(out)?.[1]),
