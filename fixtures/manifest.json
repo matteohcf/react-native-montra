@@ -290,6 +290,7 @@
     {
       "file": "img_quadrants_1200x800.webp",
       "image": true,
+      "webpOf": "img_quadrants_1200x800.png",
       "expect": {
         "kind": "image",
         "width": 1200,

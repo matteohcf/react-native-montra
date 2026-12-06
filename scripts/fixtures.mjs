@@ -68,7 +68,6 @@ const smallQuadrants = [
 const recipes = {
   'img_quadrants_1200x800.jpg': [...quadrantStill, '-q:v', '2'],
   'img_quadrants_1200x800.png': quadrantStill,
-  'img_quadrants_1200x800.webp': [...quadrantStill, '-c:v', 'libwebp', '-quality', '90'],
   // Transparent black on the left: a JPEG encoder that ignores alpha shows it as black.
   'img_alpha_400x400.png': [
     '-f',
