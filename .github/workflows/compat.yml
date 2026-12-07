@@ -17,7 +17,8 @@ jobs:
   android:
     name: Android API ${{ matrix.api }}
     runs-on: ubuntu-latest
-    timeout-minutes: 75
+    # The 32-bit x86 image for API 24 runs without the fast 64-bit path and needs far longer.
+    timeout-minutes: ${{ matrix.api == 24 && 150 || 75 }}
     strategy:
       fail-fast: false
       matrix:
@@ -85,6 +86,12 @@ jobs:
           force-avd-creation: false
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot-save -noaudio -no-boot-anim
           script: NATIVE_TEST_ARGS="$TESTS" bash scripts/ci.sh
+      - if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: android-${{ matrix.api }}-logs
+          path: .superpowers/*.log
+          if-no-files-found: ignore
 
   ios:
     name: iOS ${{ matrix.ios }}

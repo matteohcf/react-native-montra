@@ -47,13 +47,13 @@ async function previewReady(project: EditProject) {
   if (error) throw error;
 }
 
-// Resolves false when the platform turns the file down cleanly.
-async function supported(work: () => Promise<unknown>): Promise<boolean> {
+// 'ok', or the message the platform turned the file down with.
+async function supported(work: () => Promise<unknown>): Promise<string> {
   try {
     await work();
-    return true;
+    return 'ok';
   } catch (e) {
-    if (e instanceof MontraError && e.code === 'UNSUPPORTED_FORMAT') return false;
+    if (e instanceof MontraError && e.code === 'UNSUPPORTED_FORMAT') return e.message;
     throw e;
   }
 }
@@ -65,7 +65,7 @@ describe('formats', () => {
 
     it(`formats: ${file} thumbnails, preview, transcode and passthrough`, async () => {
       const support = unsupportedHere(fixture);
-      const ok = await supported(async () => {
+      const outcome = await supported(async () => {
         const uri = await ensureFixture(file);
         await probe(uri);
         const thumbs = await thumbnails(uri, { count: 3, maxSize: 160 });
@@ -84,18 +84,31 @@ describe('formats', () => {
         ).promise;
         const out = await probe(transcoded.uri);
         expect(transcoded.passthrough).toBe(false);
-        expect(Math.abs(out.durationMs - 2000)).toBeLessThan(200);
+        expect({ transcodedMs: out.durationMs, ok: Math.abs(out.durationMs - 2000) < 200 }).toEqual({
+          transcodedMs: out.durationMs,
+          ok: true,
+        });
         expect(Math.abs(out.uprightWidth / out.uprightHeight - upright)).toBeLessThan(0.03);
         expect(out.hasAudio).toBe(want.hasAudio);
         expect(await looksReal((await frameAt(transcoded.uri, 1000, { maxSize: 160 })).uri)).toBe(true);
 
         const cut = await exportProject(await videoProject(file, trim(500, 1500))).promise;
         const cutInfo = await probe(cut.uri);
-        expect(Math.abs(cutInfo.durationMs - 1000)).toBeLessThan(cut.passthrough ? 600 : 150);
+        // A passthrough cut starts at the keyframe before; extractors that ignore the edit list (API <= 29)
+        // count that preroll too, up to one GOP (1 s here).
+        const [min, max] = cut.passthrough ? [900, 2100] : [850, 1150];
+        expect({
+          cutMs: cutInfo.durationMs,
+          ok: cutInfo.durationMs >= min && cutInfo.durationMs <= max,
+        }).toEqual({
+          cutMs: cutInfo.durationMs,
+          ok: true,
+        });
         expect(cutInfo.hasAudio).toBe(want.hasAudio);
         expect(Math.abs(cutInfo.uprightWidth / cutInfo.uprightHeight - upright)).toBeLessThan(0.03);
       });
-      if (support !== 'device') expect({ file, ok }).toEqual({ file, ok: support !== 'always' });
+      if (support === 'always') expect(outcome).not.toBe('ok');
+      else if (support !== 'device') expect(outcome).toBe('ok');
     });
   }
 });
