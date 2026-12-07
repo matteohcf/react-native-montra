@@ -54,7 +54,8 @@ esac
 # Hosted runners sometimes lose the app or the simulator agent under load. On CI a failed native run is retried
 # once with only its failed test files (all of them when none ran); the retry is flagged in the job summary.
 native() {
-  local platform=$1 log=".superpowers/native-$platform.log" failed
+  local platform=$1 failed
+  local log=".superpowers/native-$platform.log"
   shift
   mkdir -p .superpowers
   bash scripts/native-test.sh "$platform" "$@" 2>&1 | tee "$log" && return 0

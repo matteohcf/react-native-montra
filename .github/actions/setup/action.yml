@@ -6,8 +6,8 @@ inputs:
     description: ios or android
     required: true
   arch:
-    description: Android ABI
-    default: x86_64
+    description: Android ABIs, comma-separated
+    default: x86,x86_64
 
 runs:
   using: composite

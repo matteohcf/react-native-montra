@@ -33,5 +33,5 @@ jobs:
           distribution: zulu
           java-version: 17
       - uses: gradle/actions/setup-gradle@v4
-      - run: ./gradlew :montra_core:lintDebug -PreactNativeArchitectures=x86_64
+      - run: ./gradlew :react-native-montra_core:lintDebug -PreactNativeArchitectures=x86_64
         working-directory: example/android
