@@ -29,6 +29,23 @@ It never lowers a value set by the app or by `expo-build-properties`. `photosPer
 
 [example-expo](../../example-expo) is an SDK 58 app. `yarn smoke:expo:ios` / `yarn smoke:expo:android` build it, run every engine entry point once, and screenshot the editor.
 
+## Media formats
+
+What phones record, as checked by `formats.harness.tsx` on both platforms: probe, thumbnails, preview, a transcode and a trim. A file Montra cannot handle is rejected by `probe` (or, for a video decoder the device lacks, by the first thumbnail or export) with `UNSUPPORTED_FORMAT`, never a hang or another error.
+
+| Source | iOS | Android |
+| --- | :---: | :---: |
+| H.264 / HEVC 8-bit, AAC (any phone) | ✅ | ✅ |
+| iPhone HLG 10-bit portrait, Pixel HDR10 portrait | ✅ | ✅ where the phone decodes 10-bit HEVC |
+| 240 fps slow motion | ✅ | ✅ |
+| PCM, mono 8 kHz AAC, 5.1 AAC, Opus | ✅ | ✅ |
+| ALAC, AC-3 audio | ✅ | ✅ where the phone has the decoder |
+| 3GP with AMR audio (old Android) | rejected | ✅ |
+| MPEG-4 Part 2, odd sizes (718×1278) | ✅ | ✅ |
+| WebM (VP9 + Opus) | rejected | ✅ |
+
+Android checks the audio decoder in `probe`, so a clip is turned down before it is edited rather than at save.
+
 ## Matrix
 
 `yarn ci:matrix` (`node scripts/matrix.mjs [--only <id>] [--platform ios|android]`):

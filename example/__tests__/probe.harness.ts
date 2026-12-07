@@ -1,12 +1,20 @@
 import { describe, expect, it } from 'react-native-harness';
-import { probe, type MontraErrorCode } from '@montra/core';
-import { ensureFixture, fixturePath, fixtures, fixtureUri } from './support/fixtures';
+import { MontraError, probe, type MontraErrorCode } from '@montra/core';
+import { ensureFixture, fixturePath, fixtures, fixtureUri, unsupportedHere } from './support/fixtures';
 import { rejectsWith } from './support/assert';
 
 describe('probe', () => {
   for (const fixture of fixtures.filter((f) => f.expect)) {
     it(`probe: ${fixture.file}`, async () => {
-      const info = await probe(await ensureFixture(fixture.file));
+      const support = unsupportedHere(fixture);
+      const uri = await ensureFixture(fixture.file);
+      if (support === 'always') return rejectsWith(probe(uri), 'UNSUPPORTED_FORMAT');
+      const info = await probe(uri).catch((e) => {
+        if (support === 'device' && e instanceof MontraError && e.code === 'UNSUPPORTED_FORMAT')
+          return undefined;
+        throw e;
+      });
+      if (!info) return;
       const { durationToleranceMs = 100, durationMs, fps, kind = 'video', ...exact } = fixture.expect!;
       for (const [key, want] of Object.entries(exact)) {
         expect({ key, value: info[key as keyof typeof info] }).toEqual({ key, value: want });

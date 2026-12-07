@@ -1,5 +1,6 @@
 package com.margelo.nitro.montra
 
+import android.media.MediaCodecList
 import android.media.MediaExtractor
 import android.media.MediaFormat
 import android.media.MediaMetadataRetriever
@@ -24,13 +25,15 @@ object Probe {
       }
       val videoIndex = (0 until extractor.trackCount).firstOrNull { mimeOf(extractor, it).startsWith("video/") }
         ?: throw MontraException(UNSUPPORTED_FORMAT, "no video track")
-      val hasAudio = (0 until extractor.trackCount).any { mimeOf(extractor, it).startsWith("audio/") }
+      val audioIndex = (0 until extractor.trackCount).firstOrNull { mimeOf(extractor, it).startsWith("audio/") }
+      audioIndex?.let { ensureAudioDecoder(extractor.getTrackFormat(it)) }
+      val hasAudio = audioIndex != null
       val format = extractor.getTrackFormat(videoIndex)
 
       val containerUs = retriever.extractMetadata(MediaMetadataRetriever.METADATA_KEY_DURATION)?.toLongOrNull()
         ?.times(1000) ?: format.longOrNull(MediaFormat.KEY_DURATION) ?: 0L
       // The video track can end before the container (longer audio); check the video's own end.
-      val (prerollUs, videoEndUs) =
+      val (prerollUs, videoEndUs, tailFps) =
         ensureSamplesReadable(extractor, videoIndex, format, format.longOrNull(MediaFormat.KEY_DURATION) ?: containerUs)
       // Some retrievers (API 35) count the hidden preroll in the duration too: drop it when the frames end before.
       val durationUs =
@@ -51,7 +54,7 @@ object Probe {
         uprightWidth = (if (swap) height else width).toDouble(),
         uprightHeight = (if (swap) width else height).toDouble(),
         rotation = rotation.toDouble(),
-        fps = frameRate(format, retriever, durationUs),
+        fps = frameRate(format, retriever, durationUs).takeIf { it > 0 } ?: tailFps,
         videoCodec = codecName(format.getString(MediaFormat.KEY_MIME) ?: ""),
         hasAudio = hasAudio,
         isHDR = isHDR(format),
@@ -76,7 +79,7 @@ object Probe {
     track: Int,
     format: MediaFormat,
     durationUs: Long,
-  ): Pair<Long, Long> {
+  ): Triple<Long, Long, Double> {
     extractor.selectTrack(track)
     // An edit list that hides a preroll (Media3's passthrough trim) gives its samples negative times on API <= 35,
     // while the track duration still counts them.
@@ -85,6 +88,8 @@ object Probe {
     extractor.seekTo(maxOf(0L, durationUs - 500_000L + firstSampleUs), MediaExtractor.SEEK_TO_PREVIOUS_SYNC)
     var buffer = ByteBuffer.allocate(initialBufferSize(format))
     var lastSampleUs = -1L
+    var tailFirstUs = Long.MAX_VALUE
+    var tailSamples = 0
     while (true) {
       val needed = if (Build.VERSION.SDK_INT >= 28) extractor.sampleSize else -1L
       if (needed > buffer.capacity()) buffer = ByteBuffer.allocate(needed.toInt())
@@ -96,6 +101,8 @@ object Probe {
       if (size < 0) break
       // Samples come in decode order; with B-frames the last one read is not the latest shown.
       lastSampleUs = maxOf(lastSampleUs, extractor.sampleTime)
+      tailFirstUs = minOf(tailFirstUs, extractor.sampleTime)
+      tailSamples++
       extractor.advance()
     }
     // A reader whose data runs out early just stops, so also require the samples to reach the end.
@@ -106,7 +113,17 @@ object Probe {
         "media data is truncated or corrupt (last sample at ${lastSampleUs / 1000} ms of ${durationUs / 1000} ms)",
       )
     }
-    return Pair(-firstSampleUs, lastSampleUs + frameUs)
+    // WebM stores no frame rate; the spacing of the samples just read gives it.
+    val tailFps = if (tailSamples > 1 && lastSampleUs > tailFirstUs) (tailSamples - 1) * 1e6 / (lastSampleUs - tailFirstUs) else 0.0
+    return Triple(-firstSampleUs, lastSampleUs + frameUs, tailFps)
+  }
+
+  // Media3 decodes audio with the platform codecs only. Audio none of them reads (ALAC, AC-3 on most phones)
+  // would otherwise fail at export, after the user has edited the clip.
+  private fun ensureAudioDecoder(format: MediaFormat) {
+    if (MediaCodecList(MediaCodecList.REGULAR_CODECS).findDecoderForFormat(format) == null) {
+      throw MontraException(UNSUPPORTED_FORMAT, "no decoder for ${format.getString(MediaFormat.KEY_MIME)} on this device")
+    }
   }
 
   // Keyframes of 4K/8K camera video exceed any small fixed buffer; below API 28 the extractor cannot report
@@ -145,6 +162,7 @@ object Probe {
     MediaFormat.MIMETYPE_VIDEO_HEVC -> "hevc"
     MediaFormat.MIMETYPE_VIDEO_VP9 -> "vp9"
     MediaFormat.MIMETYPE_VIDEO_AV1 -> "av1"
+    MediaFormat.MIMETYPE_VIDEO_MPEG4 -> "mpeg4"
     else -> mime.removePrefix("video/")
   }
 

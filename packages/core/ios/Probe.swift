@@ -98,6 +98,9 @@ enum Probe {
     case kCMVideoCodecType_H264: return "h264"
     case kCMVideoCodecType_HEVC, kCMVideoCodecType_HEVCWithAlpha: return "hevc"
     case kCMVideoCodecType_AppleProRes422, kCMVideoCodecType_AppleProRes4444: return "prores"
+    case kCMVideoCodecType_MPEG4Video: return "mpeg4"
+    case kCMVideoCodecType_VP9: return "vp9"
+    case kCMVideoCodecType_AV1: return "av1"
     default:
       let code = CMFormatDescriptionGetMediaSubType(format).bigEndian
       return withUnsafeBytes(of: code) { String(decoding: $0, as: UTF8.self) }.lowercased()

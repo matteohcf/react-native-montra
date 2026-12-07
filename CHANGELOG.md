@@ -16,6 +16,7 @@ First public release.
 - `processImage`: JPEG, PNG with alpha, HEIC, WebP, exact sizes, EXIF orientation.
 - `MediaPreview`: native preview with live edits.
 - Expo config plugin.
+- Tested against what phones record: HDR portrait, slow motion, PCM / ALAC / AMR / Opus / AC-3 audio, MPEG-4 Part 2, WebM on Android. Files a platform cannot decode are rejected with `UNSUPPORTED_FORMAT`.
 
 ### @montra/ui
 - `VideoEditor`, `ImageEditor`, `ImageCropper` (rectangle or circle) and `CarouselEditor` (reorder, remove with undo).

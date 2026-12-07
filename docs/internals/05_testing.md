@@ -19,6 +19,7 @@ Media behavior depends on the OS frameworks (AVFoundation, MediaCodec, Media3), 
 - `fixtures/manifest.json` lists every fixture with the values `probe` must return. `scripts/fixtures.mjs` generates them with ffmpeg (dev only) and verifies each with ffprobe against the same manifest, so a wrong fixture fails before any app test runs.
 - Generated files live in `fixtures/generated/` (git-ignored, idempotent). `native-test.sh` serves them over HTTP with byte ranges; tests download each once per install into the app's documents directory.
 - The set covers the cases that break media code: rotation metadata, HEVC, no audio, VFR, HDR (HLG 10-bit), a 10-minute file, a path with spaces and non-ASCII, a truncated file.
+- `phone_*` fixtures mimic what phones record (HDR portrait, slow motion, PCM / ALAC / AMR / Opus / AC-3 audio, WebM). `unsupported: { ios | android: 'always' | 'device' }` marks the ones a platform turns down: `always` must reject, `device` may.
 - Photo library / MediaStore sources are seeded by the script (`simctl addmedia`, `adb push` + media scan), not by the app.
 
 A new fixture is a manifest entry plus a recipe in `fixtures.mjs`. Keep files small: the test set is downloaded to every simulator.

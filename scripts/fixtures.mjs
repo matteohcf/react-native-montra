@@ -13,7 +13,7 @@ import {
   writeFileSync,
   closeSync,
 } from 'node:fs';
-import { join, dirname } from 'node:path';
+import { join, dirname, extname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -246,6 +246,105 @@ const recipes = {
     'bt2020nc',
     ...aac,
   ],
+  // Phone and camera formats: each must either work end to end or be rejected as UNSUPPORTED_FORMAT.
+  'phone_iphone_hlg_portrait.mov': [
+    ...video('1280x720'),
+    ...tone,
+    '-t',
+    '2',
+    '-c:v',
+    'libx265',
+    '-pix_fmt',
+    'yuv420p10le',
+    '-preset',
+    'veryfast',
+    '-tag:v',
+    'hvc1',
+    '-x265-params',
+    'log-level=error:colorprim=bt2020:transfer=arib-std-b67:colormatrix=bt2020nc',
+    ...['-color_primaries', 'bt2020', '-color_trc', 'arib-std-b67', '-colorspace', 'bt2020nc'],
+    ...aac,
+    '-ac',
+    '2',
+  ],
+  'phone_iphone_slomo_240fps.mov': [
+    ...video('640x360', 240),
+    ...tone,
+    '-t',
+    '2',
+    ...['-c:v', 'libx265', '-pix_fmt', 'yuv420p', '-preset', 'veryfast', '-tag:v', 'hvc1'],
+    ...['-x265-params', 'log-level=error'],
+    ...aac,
+  ],
+  'phone_pcm.mov': [...video('1280x720'), ...tone, '-t', '2', ...h264, '-c:a', 'pcm_s16le', '-ac', '2'],
+  'phone_alac.mov': [...video('1280x720'), ...tone, '-t', '2', ...h264, '-c:a', 'alac', '-ac', '2'],
+  'phone_android_amr.3gp': [
+    ...video('352x288'),
+    '-f',
+    'lavfi',
+    '-i',
+    'sine=frequency=440:sample_rate=8000',
+    '-t',
+    '2',
+    ...['-c:v', 'libx264', '-profile:v', 'baseline', '-pix_fmt', 'yuv420p', '-g', '30'],
+    ...['-c:a', 'libopencore_amrnb', '-ar', '8000', '-ac', '1', '-b:a', '12.2k'],
+  ],
+  'phone_opus.mp4': [
+    ...video('1280x720'),
+    ...tone,
+    '-t',
+    '2',
+    ...h264,
+    '-c:a',
+    'libopus',
+    '-ac',
+    '2',
+    ...mp4,
+  ],
+  'phone_aac_51.mp4': [...video('1280x720'), ...tone, '-t', '2', ...h264, ...aac, '-ac', '6', ...mp4],
+  'phone_ac3.mp4': [...video('1280x720'), ...tone, '-t', '2', ...h264, '-c:a', 'ac3', '-ac', '2', ...mp4],
+  'phone_aac_mono_8k.mp4': [
+    ...video('1280x720'),
+    '-f',
+    'lavfi',
+    '-i',
+    'sine=frequency=440:sample_rate=8000',
+    '-t',
+    '2',
+    ...h264,
+    ...['-c:a', 'aac', '-ac', '1', '-b:a', '24k'],
+    ...mp4,
+  ],
+  'phone_pixel_hdr10_portrait.mp4': [
+    ...video('720x1280'),
+    ...tone,
+    '-t',
+    '2',
+    ...['-c:v', 'libx265', '-pix_fmt', 'yuv420p10le', '-preset', 'veryfast', '-tag:v', 'hvc1'],
+    '-x265-params',
+    'log-level=error:colorprim=bt2020:transfer=smpte2084:colormatrix=bt2020nc:hdr10=1:master-display=G(13250,34500)B(7500,3000)R(34000,16000)WP(15635,16450)L(10000000,1):max-cll=1000,400',
+    ...['-color_primaries', 'bt2020', '-color_trc', 'smpte2084', '-colorspace', 'bt2020nc'],
+    ...aac,
+    ...mp4,
+  ],
+  'phone_mpeg4_part2.mp4': [
+    ...video('640x480'),
+    ...tone,
+    '-t',
+    '2',
+    ...['-c:v', 'mpeg4', '-q:v', '4', '-g', '30'],
+    ...aac,
+    ...mp4,
+  ],
+  'phone_vp9_opus.webm': [
+    ...video('640x360'),
+    ...tone,
+    '-t',
+    '2',
+    ...['-c:v', 'libvpx-vp9', '-b:v', '600k', '-deadline', 'realtime', '-cpu-used', '8'],
+    ...['-c:a', 'libopus', '-ac', '2'],
+  ],
+  'phone_unaligned_718x1278.mp4': [...video('718x1278'), ...tone, '-t', '2', ...h264, ...aac, ...mp4],
   'h264_360p_10min.mp4': [
     ...video('640x360'),
     ...tone,
@@ -319,10 +418,10 @@ function generate(entry, path) {
     closeSync(fd);
     return writeFileSync(path, buf);
   }
-  if (entry.file === 'h264_rot90_6s.mp4' || entry.file === 'quadrants_rot90_3s.mp4') {
-    const tmp = `${path}.tmp.mp4`;
+  if (entry.displayRotation !== undefined) {
+    const tmp = `${path}.tmp${extname(path)}`;
     ffmpeg([...recipes[entry.file], tmp]);
-    ffmpeg(['-display_rotation:v:0', '-90', '-i', tmp, '-c', 'copy', ...mp4, path]);
+    ffmpeg(['-display_rotation:v:0', String(entry.displayRotation), '-i', tmp, '-c', 'copy', ...mp4, path]);
     execFileSync('rm', [tmp]);
     return;
   }

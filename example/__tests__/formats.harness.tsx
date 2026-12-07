@@ -1,0 +1,101 @@
+import { View } from 'react-native';
+import { describe, expect, it, render } from 'react-native-harness';
+import {
+  exportProject,
+  frameAt,
+  MediaPreview,
+  MontraError,
+  probe,
+  thumbnails,
+  type EditProject,
+} from '@montra/core';
+import { ensureFixture, fixtures, unsupportedHere } from './support/fixtures';
+import { nearlyFull, trim, videoProject } from './support/projects';
+import { pixelsOfFile } from './support/quadrants';
+import { waitFor } from './support/wait';
+
+// What phones and cameras actually record: odd codecs, audio formats, HDR flavors, rotation, slow motion.
+// Each file either works end to end or is turned down up front with UNSUPPORTED_FORMAT, never anything else.
+const PHONE = fixtures.filter((f) => f.file.startsWith('phone_') && f.expect);
+
+const GRID: [number, number][] = [0.25, 0.5, 0.75].flatMap((y) =>
+  [0.25, 0.5, 0.75].map((x): [number, number] => [x, y]),
+);
+
+async function looksReal(jpegUri: string) {
+  const px = await pixelsOfFile(jpegUri, GRID);
+  const luma = px.map(([r, g, b]) => 0.299 * r! + 0.587 * g! + 0.114 * b!);
+  return Math.max(...luma) - Math.min(...luma) > 20;
+}
+
+async function previewReady(project: EditProject) {
+  let ready = false;
+  let error: Error | undefined;
+  await render(
+    <View style={{ width: 160, height: 160 }}>
+      <MediaPreview
+        style={{ width: 160, height: 160 }}
+        project={project}
+        paused
+        onReady={() => void (ready = true)}
+        onError={(e) => void (error = e)}
+      />
+    </View>,
+  );
+  await waitFor(() => (ready || error ? true : undefined), 15_000);
+  await render(<View />);
+  if (error) throw error;
+}
+
+// Resolves false when the platform turns the file down cleanly.
+async function supported(work: () => Promise<unknown>): Promise<boolean> {
+  try {
+    await work();
+    return true;
+  } catch (e) {
+    if (e instanceof MontraError && e.code === 'UNSUPPORTED_FORMAT') return false;
+    throw e;
+  }
+}
+
+describe('formats', () => {
+  for (const fixture of PHONE) {
+    const { file } = fixture;
+    const want = fixture.expect!;
+
+    it(`formats: ${file} thumbnails, preview, transcode and passthrough`, async () => {
+      const support = unsupportedHere(fixture);
+      const ok = await supported(async () => {
+        const uri = await ensureFixture(file);
+        await probe(uri);
+        const thumbs = await thumbnails(uri, { count: 3, maxSize: 160 });
+        expect(thumbs.length).toBe(3);
+        for (const t of thumbs)
+          expect([t.requestedTimeMs, await looksReal(t.uri)]).toEqual([t.requestedTimeMs, true]);
+
+        await previewReady(await videoProject(file));
+
+        const upright =
+          want.rotation === 90 || want.rotation === 270
+            ? want.height! / want.width!
+            : want.width! / want.height!;
+        const transcoded = await exportProject(
+          await videoProject(file, nearlyFull, (p) => (p.output.maxDimension = 720)),
+        ).promise;
+        const out = await probe(transcoded.uri);
+        expect(transcoded.passthrough).toBe(false);
+        expect(Math.abs(out.durationMs - 2000)).toBeLessThan(200);
+        expect(Math.abs(out.uprightWidth / out.uprightHeight - upright)).toBeLessThan(0.03);
+        expect(out.hasAudio).toBe(want.hasAudio);
+        expect(await looksReal((await frameAt(transcoded.uri, 1000, { maxSize: 160 })).uri)).toBe(true);
+
+        const cut = await exportProject(await videoProject(file, trim(500, 1500))).promise;
+        const cutInfo = await probe(cut.uri);
+        expect(Math.abs(cutInfo.durationMs - 1000)).toBeLessThan(cut.passthrough ? 600 : 150);
+        expect(cutInfo.hasAudio).toBe(want.hasAudio);
+        expect(Math.abs(cutInfo.uprightWidth / cutInfo.uprightHeight - upright)).toBeLessThan(0.03);
+      });
+      if (support !== 'device') expect({ file, ok }).toEqual({ file, ok: support !== 'always' });
+    });
+  }
+});

@@ -22,9 +22,20 @@ export type FixtureExpect = {
   durationMs?: number;
   durationToleranceMs?: number;
 };
-export type FixtureEntry = { file: string; image?: boolean; expect?: FixtureExpect; expectError?: string };
+// 'always': the platform has no decoder for it; 'device': depends on the phone (most emulators lack it).
+type Support = 'always' | 'device';
+export type FixtureEntry = {
+  file: string;
+  image?: boolean;
+  expect?: FixtureExpect;
+  expectError?: string;
+  unsupported?: { ios?: Support; android?: Support };
+};
 
 export const fixtures = manifest.fixtures as FixtureEntry[];
+
+export const unsupportedHere = (f: FixtureEntry): Support | undefined =>
+  f.unsupported?.[Platform.OS as 'ios' | 'android'];
 
 export function fixturePath(file: string): string {
   return `${DIR}/${file}`;
