@@ -94,18 +94,23 @@ describe('ui', () => {
     await render(<Harness />);
     await waitFor(() => editor);
     editor!.setTrim(1000, 2000);
-    await wait(300);
-    const left = async (v: Measurable | null) => {
-      const [c, h] = await Promise.all([measure(container!), measure(v!)]);
-      return h.x - c.x;
+    // Waits for the handle to reach `want`: Reanimated moves it on the UI thread, which lags on a loaded runner.
+    const left = async (v: Measurable | null, want: number) => {
+      let x = NaN;
+      for (let i = 0; i < 40 && !(Math.abs(x - want) < 0.5); i++) {
+        if (i) await wait(250);
+        const [c, h] = await Promise.all([measure(container!), measure(v!)]);
+        x = h.x - c.x;
+      }
+      return x;
     };
     // Track = 300 - 2 × 16 (handle width); handles sit outside the kept range.
-    expect(await left(handles.start!)).toBeCloseTo((1000 / 3000) * 268, 0);
-    expect(await left(handles.end!)).toBeCloseTo((2000 / 3000) * 268 + 16, 0);
+    const kept = [(1000 / 3000) * 268, (2000 / 3000) * 268 + 16];
+    expect(await left(handles.start!, kept[0]!)).toBeCloseTo(kept[0]!, 0);
+    expect(await left(handles.end!, kept[1]!)).toBeCloseTo(kept[1]!, 0);
     editor!.undo();
-    await wait(300);
-    expect(await left(handles.start!)).toBeCloseTo(0, 0);
-    expect(await left(handles.end!)).toBeCloseTo(268 + 16, 0);
+    expect(await left(handles.start!, 0)).toBeCloseTo(0, 0);
+    expect(await left(handles.end!, 268 + 16)).toBeCloseTo(268 + 16, 0);
   });
 
   it('ui: trimmer a11y increment', async () => {

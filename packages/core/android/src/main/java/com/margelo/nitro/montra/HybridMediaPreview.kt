@@ -75,6 +75,15 @@ class HybridMediaPreview(private val context: ThemedReactContext) : HybridMediaP
 
       override fun onVideoSizeChanged(videoSize: VideoSize) = layoutClip()
 
+      // A paused player shows nothing on a texture created after its first frame (seen on Android 15, when the
+      // clip is laid out late); seeking in place renders the frame again.
+      override fun onSurfaceSizeChanged(width: Int, height: Int) {
+        val p = this@apply
+        if (width <= 0 || height <= 0 || p.playWhenReady || p.mediaItemCount == 0) return
+        p.setSeekParameters(SeekParameters.EXACT)
+        p.seekTo(p.currentPosition)
+      }
+
       override fun onPositionDiscontinuity(old: Player.PositionInfo, new: Player.PositionInfo, reason: Int) {
         if (reason == Player.DISCONTINUITY_REASON_SEEK) reportTime()
       }

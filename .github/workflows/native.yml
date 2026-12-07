@@ -103,7 +103,8 @@ jobs:
           emulator-boot-timeout: 900
           force-avd-creation: false
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot-save -noaudio -no-boot-anim
-          script: bash scripts/ci.sh
+          # The emulator sometimes hangs on shutdown after the tests (seen on API 29), so it is killed outright.
+          script: bash scripts/ci.sh; s=$?; pkill -9 -f qemu-system; exit $s
       - if: failure()
         uses: actions/upload-artifact@v4
         with:
