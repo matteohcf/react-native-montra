@@ -278,17 +278,6 @@ const recipes = {
   ],
   'phone_pcm.mov': [...video('1280x720'), ...tone, '-t', '2', ...h264, '-c:a', 'pcm_s16le', '-ac', '2'],
   'phone_alac.mov': [...video('1280x720'), ...tone, '-t', '2', ...h264, '-c:a', 'alac', '-ac', '2'],
-  'phone_android_amr.3gp': [
-    ...video('352x288'),
-    '-f',
-    'lavfi',
-    '-i',
-    'sine=frequency=440:sample_rate=8000',
-    '-t',
-    '2',
-    ...['-c:v', 'libx264', '-profile:v', 'baseline', '-pix_fmt', 'yuv420p', '-g', '30'],
-    ...['-c:a', 'libopencore_amrnb', '-ar', '8000', '-ac', '1', '-b:a', '12.2k'],
-  ],
   'phone_opus.mp4': [
     ...video('1280x720'),
     ...tone,
@@ -390,7 +379,11 @@ function withOrientation(jpeg, orientation) {
   return Buffer.concat([jpeg.subarray(0, 2), exifSegment(orientation), rest]);
 }
 
+// Committed in fixtures/static: the Linux and Homebrew ffmpeg builds have no AMR encoder (libopencore).
+const staticDir = join(dirname(outDir), 'static');
+
 function generate(entry, path) {
+  if (entry.static) return copyFileSync(join(staticDir, entry.file), path);
   if (entry.copyOf) return copyFileSync(join(outDir, entry.copyOf), path);
   if (entry.exifOf)
     return writeFileSync(path, withOrientation(readFileSync(join(outDir, entry.exifOf)), entry.orientation));

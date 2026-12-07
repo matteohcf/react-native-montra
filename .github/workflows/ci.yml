@@ -41,7 +41,7 @@ jobs:
       - uses: actions/cache@v4
         with:
           path: fixtures/generated
-          key: fixtures-${{ runner.os }}-${{ hashFiles('fixtures/manifest.json', 'fixtures/real.json', 'scripts/fixtures.mjs') }}
+          key: fixtures-${{ runner.os }}-${{ hashFiles('fixtures/manifest.json', 'fixtures/real.json', 'scripts/fixtures.mjs', 'fixtures/static/**') }}
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -109,7 +109,7 @@ jobs:
       - uses: actions/cache@v4
         with:
           path: fixtures/generated
-          key: fixtures-${{ runner.os }}-${{ hashFiles('fixtures/manifest.json', 'fixtures/real.json', 'scripts/fixtures.mjs') }}
+          key: fixtures-${{ runner.os }}-${{ hashFiles('fixtures/manifest.json', 'fixtures/real.json', 'scripts/fixtures.mjs', 'fixtures/static/**') }}
       - uses: actions/setup-node@v4
         with:
           node-version: 22

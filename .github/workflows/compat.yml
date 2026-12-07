@@ -21,13 +21,17 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        api: [24, 29, 33, 35, 36]
+        api: [29, 33, 35, 36]
+        arch: [x86_64]
+        # The API 24 x86_64 image does not boot on hosted runners.
+        include:
+          - { api: 24, arch: x86 }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/cache@v4
         with:
           path: fixtures/generated
-          key: fixtures-${{ runner.os }}-${{ hashFiles('fixtures/manifest.json', 'fixtures/real.json', 'scripts/fixtures.mjs') }}
+          key: fixtures-${{ runner.os }}-${{ hashFiles('fixtures/manifest.json', 'fixtures/real.json', 'scripts/fixtures.mjs', 'fixtures/static/**') }}
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -50,16 +54,17 @@ jobs:
           path: |
             ~/.android/avd/*
             ~/.android/adb*
-          key: avd-${{ matrix.api }}-v1
+          key: avd-${{ matrix.api }}-${{ matrix.arch }}-v1
       - if: steps.avd.outputs.cache-hit != 'true'
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: ${{ matrix.api }}
-          arch: x86_64
+          arch: ${{ matrix.arch }}
           target: google_apis
           avd-name: test
           ram-size: 4096M
           disk-size: 8G
+          emulator-boot-timeout: 900
           force-avd-creation: false
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim
           disable-animations: false
@@ -68,13 +73,15 @@ jobs:
         env:
           STAGES: android
           AVD_NAME: test
+          ANDROID_ARCH: ${{ matrix.arch }}
         with:
           api-level: ${{ matrix.api }}
-          arch: x86_64
+          arch: ${{ matrix.arch }}
           target: google_apis
           avd-name: test
           ram-size: 4096M
           disk-size: 8G
+          emulator-boot-timeout: 900
           force-avd-creation: false
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot-save -noaudio -no-boot-anim
           script: NATIVE_TEST_ARGS="$TESTS" bash scripts/ci.sh
@@ -94,7 +101,7 @@ jobs:
       - uses: actions/cache@v4
         with:
           path: fixtures/generated
-          key: fixtures-${{ runner.os }}-${{ hashFiles('fixtures/manifest.json', 'fixtures/real.json', 'scripts/fixtures.mjs') }}
+          key: fixtures-${{ runner.os }}-${{ hashFiles('fixtures/manifest.json', 'fixtures/real.json', 'scripts/fixtures.mjs', 'fixtures/static/**') }}
       - uses: actions/setup-node@v4
         with:
           node-version: 22

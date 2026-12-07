@@ -619,6 +619,7 @@
     },
     {
       "file": "phone_android_amr.3gp",
+      "static": true,
       "unsupported": { "ios": "always" },
       "expect": {
         "width": 352,
