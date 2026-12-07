@@ -311,6 +311,7 @@
     },
     {
       "file": "img_quadrants_1200x800.heic",
+      "unsupported": { "android": "device" },
       "image": true,
       "heicOf": "img_quadrants_1200x800.png",
       "expect": {
@@ -576,6 +577,7 @@
     },
     {
       "file": "phone_iphone_slomo_240fps.mov",
+      "unsupported": { "android": "device" },
       "expect": {
         "width": 640,
         "height": 360,

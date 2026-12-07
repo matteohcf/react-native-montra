@@ -142,10 +142,13 @@ object Thumbnails {
     } ?: return
     // Dolby Vision plays through its HEVC or AVC base layer, which Media3 picks; the frame timeout still guards it.
     if (format.getString(MediaFormat.KEY_MIME) == MediaFormat.MIMETYPE_VIDEO_DOLBY_VISION) return
-    // Levels are often reported above what decoders claim yet play fine; only the codec, size and profile decide.
-    val profile = if (format.containsKey(MediaFormat.KEY_PROFILE)) format.getInteger(MediaFormat.KEY_PROFILE) else -1
+    // Levels are often reported above what decoders claim yet play fine, and old H.264 decoders list only Baseline
+    // yet decode High. Only HEVC's profile matters here: it tells 10-bit from 8-bit.
+    val mime = format.getString(MediaFormat.KEY_MIME)!!
+    val profile = if (mime == MediaFormat.MIMETYPE_VIDEO_HEVC && format.containsKey(MediaFormat.KEY_PROFILE))
+      format.getInteger(MediaFormat.KEY_PROFILE) else -1
     fun query(profile: Int) = MediaFormat.createVideoFormat(
-      format.getString(MediaFormat.KEY_MIME)!!,
+      mime,
       format.getInteger(MediaFormat.KEY_WIDTH),
       format.getInteger(MediaFormat.KEY_HEIGHT),
     ).apply { if (profile >= 0) setInteger(MediaFormat.KEY_PROFILE, profile) }

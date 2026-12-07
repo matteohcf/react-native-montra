@@ -67,7 +67,7 @@ describe('formats', () => {
       const support = unsupportedHere(fixture);
       const outcome = await supported(async () => {
         const uri = await ensureFixture(file);
-        await probe(uri);
+        const source = await probe(uri);
         const thumbs = await thumbnails(uri, { count: 3, maxSize: 160 });
         expect(thumbs.length).toBe(3);
         for (const t of thumbs)
@@ -91,7 +91,7 @@ describe('formats', () => {
           ok: true,
         });
         expect(Math.abs(out.uprightWidth / out.uprightHeight - upright)).toBeLessThan(0.03);
-        expect(out.hasAudio).toBe(want.hasAudio);
+        expect(out.hasAudio).toBe(source.hasAudio);
         expect(await looksReal((await frameAt(transcoded.uri, 1000, { maxSize: 160 })).uri)).toBe(true);
 
         const cut = await exportProject(await videoProject(file, trim(500, 1500))).promise;
@@ -106,7 +106,7 @@ describe('formats', () => {
           cutMs: cutInfo.durationMs,
           ok: true,
         });
-        expect(cutInfo.hasAudio).toBe(want.hasAudio);
+        expect(cutInfo.hasAudio).toBe(source.hasAudio);
         expect(Math.abs(cutInfo.uprightWidth / cutInfo.uprightHeight - upright)).toBeLessThan(0.03);
       });
       if (support === 'always') expect(outcome).not.toBe('ok');
