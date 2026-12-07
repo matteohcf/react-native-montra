@@ -98,6 +98,7 @@ jobs:
           SKIP_BUILD: '1'
           SHARD: ${{ matrix.shard }}
           TESTS: ${{ inputs.tests }}
+          SCREENSHOT_DIR: ${{ github.workspace }}/.superpowers/screens
         with:
           api-level: ${{ matrix.api }}
           arch: ${{ matrix.api == 24 && 'x86' || 'x86_64' }}
@@ -113,7 +114,10 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: android-${{ matrix.api }}-${{ matrix.shard }}-logs
-          path: example/.harness/logs
+          path: |
+            example/.harness/logs
+            .superpowers/screens
+            .superpowers/*.log
           if-no-files-found: ignore
 
   ios:
@@ -138,9 +142,13 @@ jobs:
           SKIP_BUILD: '1'
           SHARD: ${{ matrix.shard }}
           TESTS: ${{ inputs.tests }}
+          SCREENSHOT_DIR: ${{ github.workspace }}/.superpowers/screens
       - if: failure()
         uses: actions/upload-artifact@v4
         with:
           name: ios-${{ matrix.ios }}-${{ matrix.shard }}-logs
-          path: example/.harness/logs
+          path: |
+            example/.harness/logs
+            .superpowers/screens
+            .superpowers/*.log
           if-no-files-found: ignore

@@ -85,6 +85,7 @@ class HybridMediaPreview(private val context: ThemedReactContext) : HybridMediaP
   private var generation = 0
   private var durationMs = 0.0
   private var readyAnnounced = false
+  private var lastSeekMs: Double? = null
   private var dropped = false
 
   private val ticker = object : Runnable {
@@ -120,6 +121,7 @@ class HybridMediaPreview(private val context: ThemedReactContext) : HybridMediaP
       textureView.setLayerPaint(ColorAdjust.filter(colorMatrix)?.let { Paint().apply { colorFilter = it } })
     }
     player.volume = if (muted) 0f else 1f
+    if (!paused) lastSeekMs = null
     player.playWhenReady = !paused
     val rate = if (speed.isFinite() && speed > 0) speed.toFloat() else 1f
     if (player.playbackParameters.speed != rate) player.setPlaybackSpeed(rate)
@@ -137,18 +139,24 @@ class HybridMediaPreview(private val context: ThemedReactContext) : HybridMediaP
   override fun seek(timeMs: Double, exact: Boolean): Promise<Unit> {
     val promise = Promise<Unit>()
     main.post {
+      // A trim change reloads the clip; a paused preview then returns to this frame, as the user last saw it.
+      lastSeekMs = timeMs
       if (dropped || player.mediaItemCount == 0) {
         promise.reject(MontraException("UNSUPPORTED_OPERATION", "seek before the preview is ready"))
         return@post
       }
-      player.setSeekParameters(if (exact) SeekParameters.EXACT else SeekParameters.CLOSEST_SYNC)
-      val (_, start, endProp) = loaded ?: return@post promise.resolve(Unit)
-      val end = if (durationMs > 0) minOf(endProp, durationMs) else endProp
-      // The clip end is the repeat point; stop just before it, on the last frame.
-      player.seekTo((timeMs.coerceIn(start, maxOf(start, end - 10)) - start).toLong())
+      seekInRange(timeMs, exact)
       promise.resolve(Unit)
     }
     return promise
+  }
+
+  private fun seekInRange(timeMs: Double, exact: Boolean) {
+    player.setSeekParameters(if (exact) SeekParameters.EXACT else SeekParameters.CLOSEST_SYNC)
+    val (_, start, endProp) = loaded ?: return
+    val end = if (durationMs > 0) minOf(endProp, durationMs) else endProp
+    // The clip end is the repeat point; stop just before it, on the last frame.
+    player.seekTo((timeMs.coerceIn(start, maxOf(start, end - 10)) - start).toLong())
   }
 
   private fun reportTime() {
@@ -179,6 +187,7 @@ class HybridMediaPreview(private val context: ThemedReactContext) : HybridMediaP
   }
 
   private fun load() {
+    if (loaded?.first != uri) lastSeekMs = null
     val source = Triple(uri, startMs, endMs)
     loaded = source
     val current = ++generation
@@ -211,6 +220,7 @@ class HybridMediaPreview(private val context: ThemedReactContext) : HybridMediaP
               .build()
             player.setMediaItem(MediaItem.Builder().setUri(resolved.uri).setClippingConfiguration(clipping).build())
             player.prepare()
+            if (paused) lastSeekMs?.let { seekInRange(it, exact = true) }
           },
           onFailure = { e ->
             val message = (e as? MontraException)?.message ?: "montra/UNSUPPORTED_FORMAT: cannot open media: ${e.message}"
