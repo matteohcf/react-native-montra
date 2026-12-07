@@ -12,6 +12,7 @@ import androidx.media3.common.C
 import androidx.media3.common.MediaItem
 import androidx.media3.common.PlaybackException
 import androidx.media3.common.Player
+import androidx.media3.common.VideoSize
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.exoplayer.SeekParameters
 import com.facebook.react.bridge.LifecycleEventListener
@@ -56,6 +57,8 @@ class HybridMediaPreview(private val context: ThemedReactContext) : HybridMediaP
     setVideoTextureView(textureView)
     addListener(object : Player.Listener {
       override fun onRenderedFirstFrame() {
+        // The texture can reset its transform when the surface or frame size changes (seen on Android 15).
+        layoutClip()
         if (readyAnnounced) return
         readyAnnounced = true
         onReady?.invoke(durationMs)
@@ -69,6 +72,8 @@ class HybridMediaPreview(private val context: ThemedReactContext) : HybridMediaP
         }
         onError?.invoke("montra/$code: cannot play media: ${error.errorCodeName}")
       }
+
+      override fun onVideoSizeChanged(videoSize: VideoSize) = layoutClip()
 
       override fun onPositionDiscontinuity(old: Player.PositionInfo, new: Player.PositionInfo, reason: Int) {
         if (reason == Player.DISCONTINUITY_REASON_SEEK) reportTime()

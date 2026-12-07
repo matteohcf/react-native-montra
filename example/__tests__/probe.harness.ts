@@ -1,11 +1,14 @@
-import { Platform } from 'react-native';
 import { describe, expect, it } from 'react-native-harness';
 import { MontraError, probe, type MontraErrorCode } from '@montra/core';
-import { ensureFixture, fixturePath, fixtures, fixtureUri, unsupportedHere } from './support/fixtures';
+import {
+  ensureFixture,
+  fixturePath,
+  fixtures,
+  fixtureUri,
+  legacyExtractor,
+  unsupportedHere,
+} from './support/fixtures';
 import { rejectsWith } from './support/assert';
-
-// Android 7's extractor reports no HDR color info and skips PCM, ALAC, Opus and AC-3 tracks in MP4 / MOV.
-const LEGACY_EXTRACTOR = Platform.OS === 'android' && (Platform.Version as number) < 26;
 
 describe('probe', () => {
   for (const fixture of fixtures.filter((f) => f.expect)) {
@@ -21,7 +24,7 @@ describe('probe', () => {
       if (!info) return;
       const { durationToleranceMs = 100, durationMs, fps, kind = 'video', ...exact } = fixture.expect!;
       for (const [key, want] of Object.entries(exact)) {
-        if (LEGACY_EXTRACTOR && (key === 'isHDR' || key === 'hasAudio')) continue;
+        if (legacyExtractor && (key === 'isHDR' || key === 'hasAudio')) continue;
         expect({ key, value: info[key as keyof typeof info] }).toEqual({ key, value: want });
       }
       if (durationMs !== undefined)

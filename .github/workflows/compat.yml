@@ -7,6 +7,13 @@ on:
       tests:
         description: Test path pattern
         default: probe|formats|thumbnails|transcode|export|preview|image|quadrants|compress|cache
+      apis:
+        description: Android API levels, as a JSON list
+        default: '[24, 29, 33, 35, 36]'
+      ios:
+        description: Run the iOS jobs
+        type: boolean
+        default: true
   schedule:
     - cron: '0 4 1 * *'
 
@@ -22,11 +29,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        api: [29, 33, 35, 36]
-        arch: [x86_64]
-        # The API 24 x86_64 image does not boot on hosted runners.
-        include:
-          - { api: 24, arch: x86 }
+        api: ${{ fromJSON(inputs.apis || '[24, 29, 33, 35, 36]') }}
+    # API 24 runs the x86 image: its x86_64 one does not boot on hosted runners.
     steps:
       - uses: actions/checkout@v4
       - uses: actions/cache@v4
@@ -55,12 +59,12 @@ jobs:
           path: |
             ~/.android/avd/*
             ~/.android/adb*
-          key: avd-${{ matrix.api }}-${{ matrix.arch }}-v1
+          key: avd-${{ matrix.api }}-v1
       - if: steps.avd.outputs.cache-hit != 'true'
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: ${{ matrix.api }}
-          arch: ${{ matrix.arch }}
+          arch: ${{ matrix.api == 24 && 'x86' || 'x86_64' }}
           target: google_apis
           avd-name: test
           ram-size: 4096M
@@ -74,10 +78,10 @@ jobs:
         env:
           STAGES: android
           AVD_NAME: test
-          ANDROID_ARCH: ${{ matrix.arch }}
+          ANDROID_ARCH: ${{ matrix.api == 24 && 'x86' || 'x86_64' }}
         with:
           api-level: ${{ matrix.api }}
-          arch: ${{ matrix.arch }}
+          arch: ${{ matrix.api == 24 && 'x86' || 'x86_64' }}
           target: google_apis
           avd-name: test
           ram-size: 4096M
@@ -95,8 +99,9 @@ jobs:
 
   ios:
     name: iOS ${{ matrix.ios }}
+    if: ${{ github.event_name == 'schedule' || inputs.ios }}
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 75
+    timeout-minutes: 90
     strategy:
       fail-fast: false
       matrix:

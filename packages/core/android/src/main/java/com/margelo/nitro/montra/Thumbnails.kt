@@ -149,8 +149,9 @@ object Thumbnails {
       format.getInteger(MediaFormat.KEY_PROFILE) else -1
     fun query(profile: Int) = MediaFormat.createVideoFormat(
       mime,
-      format.getInteger(MediaFormat.KEY_WIDTH),
-      format.getInteger(MediaFormat.KEY_HEIGHT),
+      // Old decoders accept only sizes in whole macroblocks yet decode any size.
+      (format.getInteger(MediaFormat.KEY_WIDTH) + 15) / 16 * 16,
+      (format.getInteger(MediaFormat.KEY_HEIGHT) + 15) / 16 * 16,
     ).apply { if (profile >= 0) setInteger(MediaFormat.KEY_PROFILE, profile) }
     // HDR10 and HDR10+ streams are Main 10 to a decoder; many list only Main 10 and still decode them.
     val candidates = listOf(query(profile)) + when (profile) {

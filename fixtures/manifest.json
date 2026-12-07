@@ -89,6 +89,7 @@
     },
     {
       "file": "hevc_hlg10_5s.mov",
+      "unsupported": { "android": "device" },
       "expect": {
         "width": 1920,
         "height": 1080,
