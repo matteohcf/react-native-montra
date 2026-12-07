@@ -707,6 +707,7 @@
     },
     {
       "file": "phone_mpeg4_part2.mp4",
+      "unsupported": { "android": "device" },
       "expect": {
         "width": 640,
         "height": 480,
@@ -721,7 +722,7 @@
     },
     {
       "file": "phone_vp9_opus.webm",
-      "unsupported": { "ios": "always" },
+      "unsupported": { "ios": "always", "android": "device" },
       "expect": {
         "width": 640,
         "height": 360,

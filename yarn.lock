@@ -3880,6 +3880,20 @@ __metadata:
   languageName: node
   linkType: hard
 
+"@react-native-harness/platform-android@patch:@react-native-harness/platform-android@npm%3A1.7.0#~/.yarn/patches/@react-native-harness-platform-android-npm-1.7.0-64c2056fb4.patch":
+  version: 1.7.0
+  resolution: "@react-native-harness/platform-android@patch:@react-native-harness/platform-android@npm%3A1.7.0#~/.yarn/patches/@react-native-harness-platform-android-npm-1.7.0-64c2056fb4.patch::version=1.7.0&hash=304af2"
+  dependencies:
+    "@react-native-harness/config": "npm:1.7.0"
+    "@react-native-harness/platforms": "npm:1.7.0"
+    "@react-native-harness/tools": "npm:1.7.0"
+    tslib: "npm:^2.3.0"
+    vite: "npm:^7.2.2"
+    zod: "npm:^3.25.67"
+  checksum: 10c0/535b2feb9db596c0a6a9fbb53b9dedf95656a99b9f472ff7d129ea1d0c91b74fd0bbe148d39dd21f98e0679e5080b90b77d4e26f2a2802d68d0286661ea46e66
+  languageName: node
+  linkType: hard
+
 "@react-native-harness/platform-apple@npm:1.7.0":
   version: 1.7.0
   resolution: "@react-native-harness/platform-apple@npm:1.7.0"
@@ -6786,7 +6800,7 @@ __metadata:
     "@react-native-community/cli": "npm:20.2.0"
     "@react-native-community/cli-platform-android": "npm:20.2.0"
     "@react-native-community/cli-platform-ios": "npm:20.2.0"
-    "@react-native-harness/platform-android": "npm:1.7.0"
+    "@react-native-harness/platform-android": "patch:@react-native-harness/platform-android@npm%3A1.7.0#~/.yarn/patches/@react-native-harness-platform-android-npm-1.7.0-64c2056fb4.patch"
     "@react-native-harness/platform-apple": "npm:1.7.0"
     "@react-native/babel-preset": "npm:0.88.1"
     "@react-native/metro-config": "npm:0.88.1"

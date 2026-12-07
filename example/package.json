@@ -31,7 +31,7 @@
     "@react-native-community/cli": "20.2.0",
     "@react-native-community/cli-platform-android": "20.2.0",
     "@react-native-community/cli-platform-ios": "20.2.0",
-    "@react-native-harness/platform-android": "1.7.0",
+    "@react-native-harness/platform-android": "patch:@react-native-harness/platform-android@npm%3A1.7.0#~/.yarn/patches/@react-native-harness-platform-android-npm-1.7.0-64c2056fb4.patch",
     "@react-native-harness/platform-apple": "1.7.0",
     "@react-native/babel-preset": "0.88.1",
     "@react-native/metro-config": "0.88.1",

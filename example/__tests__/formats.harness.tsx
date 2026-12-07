@@ -1,4 +1,4 @@
-import { View } from 'react-native';
+import { Platform, View } from 'react-native';
 import { describe, expect, it, render } from 'react-native-harness';
 import {
   exportProject,
@@ -83,8 +83,10 @@ describe('formats', () => {
           await videoProject(file, nearlyFull, (p) => (p.output.maxDimension = 720)),
         ).promise;
         const out = await probe(transcoded.uri);
+        // Android 10-16 decoders hand Media3 an Opus-in-MP4 tail about 0.3 s long; Android 17 does not.
+        const slackMs = file === 'phone_opus.mp4' && Platform.OS === 'android' ? 350 : 200;
         expect(transcoded.passthrough).toBe(false);
-        expect({ transcodedMs: out.durationMs, ok: Math.abs(out.durationMs - 2000) < 200 }).toEqual({
+        expect({ transcodedMs: out.durationMs, ok: Math.abs(out.durationMs - 2000) < slackMs }).toEqual({
           transcodedMs: out.durationMs,
           ok: true,
         });

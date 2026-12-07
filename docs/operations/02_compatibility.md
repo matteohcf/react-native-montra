@@ -38,17 +38,18 @@ What phones record, as checked by `formats.harness.tsx` on both platforms: probe
 | H.264 / HEVC 8-bit, AAC (any phone) | ✅ | ✅ |
 | iPhone HLG 10-bit portrait, Pixel HDR10 portrait | ✅ | ✅ where the phone decodes 10-bit HEVC |
 | 240 fps slow motion | ✅ | ✅ |
-| PCM, mono 8 kHz AAC, 5.1 AAC, Opus | ✅ | ✅ |
+| PCM, mono 8 kHz AAC, 5.1 AAC, Opus | ✅ | ✅ (Opus in MP4 on Android 10-16: up to 0.3 s of extra audio at the end) |
 | ALAC, AC-3 audio | ✅ | ✅ where the phone has the decoder |
 | 3GP with AMR audio (old Android) | rejected | ✅ |
-| MPEG-4 Part 2, odd sizes (718×1278) | ✅ | ✅ |
-| WebM (VP9 + Opus) | rejected | ✅ |
+| MPEG-4 Part 2 | ✅ | ✅ where the phone has the decoder |
+| Odd sizes (718×1278) | ✅ | ✅ |
+| WebM (VP9 + Opus) | rejected | ✅ on Android 11+ |
 
 Android checks the audio decoder in `probe`, so a clip is turned down before it is edited rather than at save.
 
 ## OS versions
 
-The [Compat workflow](../../.github/workflows/compat.yml) runs the engine suites on Android API 24, 29, 33, 35 and 36 and on iOS 18 and 26: monthly, or on demand with a test path pattern (`gh workflow run compat.yml -f tests=ui`).
+The [Compat workflow](../../.github/workflows/compat.yml) runs the engine suites on Android API 24, 29, 33, 35 and 36 and on iOS 18 and 26 (react-native-harness is patched in `.yarn/patches` to find the app on API 24-25): monthly, or on demand with a test path pattern (`gh workflow run compat.yml -f tests=ui`).
 
 ## Matrix
 

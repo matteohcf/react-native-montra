@@ -147,10 +147,17 @@ describe('preview', () => {
     const adjusted: EditProject = JSON.parse(JSON.stringify(project));
     adjusted.clips[0].adjust = { saturation: -1 };
     await m.rerender(adjusted);
-    const px = await m.pixels();
     // Green turns into a light gray: a blank frame would be gray too, but dark.
+    const shows = async (want: (px: number[][]) => boolean) => {
+      let px = await m.pixels();
+      // Slow CI machines take a few frames to apply the new filter.
+      for (let i = 0; i < 10 && !want(px); i++) px = await m.pixels();
+      return px;
+    };
+    const px = await shows((p) => gray(p) && p[1]![1]! > 120);
     expect([gray(px), px[1]![1]! > 120]).toEqual([true, true]);
     await m.rerender(project);
+    await shows((p) => !gray(p));
     expect(await m.quadrants()).toEqual({ tl: 'red', tr: 'green', bl: 'blue', br: 'white' });
     m.unmount();
   });

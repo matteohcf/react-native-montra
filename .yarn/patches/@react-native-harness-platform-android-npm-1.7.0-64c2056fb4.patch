@@ -1,0 +1,18 @@
+diff --git a/dist/adb.js b/dist/adb.js
+index 1a910bbbb8d01c94923090a9cf07e63f2398fcf8..0ecaa944e934abd8af178823e2974d815f10fb93 100644
+--- a/dist/adb.js
++++ b/dist/adb.js
+@@ -488,7 +488,12 @@ export const getAppUid = async (adbId, bundleId) => {
+     const line = stdout
+         .split('\n')
+         .find((entry) => entry.includes(`package:${bundleId}`));
+-    const match = line?.match(/\buid:(\d+)\b/);
++    let match = line?.match(/\buid:(\d+)\b/);
++    if (!match) {
++        // `pm list packages -U` needs API 26; older releases print the uid in `dumpsys package`.
++        const dump = await spawn(getAdbBinaryPath(), ['-s', adbId, 'shell', 'dumpsys', 'package', bundleId]);
++        match = dump.stdout.match(/\buserId=(\d+)\b/);
++    }
+     if (!match) {
+         throw new Error(`Failed to resolve Android app UID for "${bundleId}".`);
+     }
