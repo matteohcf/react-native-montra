@@ -64,11 +64,17 @@ async function mount(project: EditProject, options: { paused?: boolean; info?: M
     handle: () => handle!,
     // Quadrant colours of the output frame as shown on screen.
     quadrants: async (): Promise<Quadrants> => {
-      // Let the first frame reach the screen before reading it.
-      await wait(500);
       const info = await probe(current.clips[0].source.uri);
       const { clip } = previewLayout(current, info, SIZE, 'contain');
-      return screenQuadrants(container!, clip);
+      // Let the frame settle: slow machines show a stale or half-applied frame for a moment.
+      let last = '';
+      for (let i = 0; i < 8; i++) {
+        await wait(500);
+        const now = await screenQuadrants(container!, clip);
+        if (JSON.stringify(now) === last) return now;
+        last = JSON.stringify(now);
+      }
+      return JSON.parse(last) as Quadrants;
     },
     pixels: async () => {
       await wait(500);

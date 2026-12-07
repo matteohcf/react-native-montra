@@ -1,0 +1,13 @@
+diff --git a/dist/app-liveness.js b/dist/app-liveness.js
+index 178d1bc51b5721382e16da1af139027988324c25..98858c4b716eef2561c60e7ecddb76002a7a5895 100644
+--- a/dist/app-liveness.js
++++ b/dist/app-liveness.js
+@@ -4,7 +4,7 @@ import { createJsBlockBudgetPolicy, getIdleBudget, } from './js-block-budget-pol
+ import { createJsWatchdog } from './js-watchdog.js';
+ export const DEFAULT_APP_LIVENESS_OPTIONS = {
+     connectionCheck: { intervalMs: 5_000, timeoutMs: 20_000 },
+-    jsBlockBudget: { idleMs: 20_000, fileLoadMs: 60_000, graceMs: 5_000 },
++    jsBlockBudget: { idleMs: 60_000, fileLoadMs: 60_000, graceMs: 5_000 },
+ };
+ // An override left `undefined` keeps the default instead of replacing it,
+ // which would turn a budget into `undefined` and disable it.

@@ -104,6 +104,8 @@ android {
 
   lintOptions {
     disable "GradleCompatible"
+    // Calls above minSdk crash on old phones; nothing else in lint gates CI.
+    checkOnly "NewApi"
   }
 
   compileOptions {

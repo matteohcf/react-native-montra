@@ -27,6 +27,24 @@ jobs:
       - run: yarn typecheck
       - run: yarn test
 
+  android-lint:
+    name: Android API levels (lint)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-java@v4
+        with:
+          distribution: zulu
+          java-version: 17
+      - run: corepack enable
+      - run: yarn install --immutable
+      - uses: gradle/actions/setup-gradle@v4
+      - run: ./gradlew :montra_core:lintDebug -PreactNativeArchitectures=x86_64
+        working-directory: example/android
+
   android:
     name: Native tests (Android emulator)
     # Native jobs need free public-repo minutes.

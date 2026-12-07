@@ -142,15 +142,18 @@ object Thumbnails {
     } ?: return
     // Dolby Vision plays through its HEVC or AVC base layer, which Media3 picks; the frame timeout still guards it.
     if (format.getString(MediaFormat.KEY_MIME) == MediaFormat.MIMETYPE_VIDEO_DOLBY_VISION) return
-    // Levels are often reported above what decoders claim yet play fine; only the codec and profile decide.
-    format.removeKey(MediaFormat.KEY_LEVEL)
-    format.removeKey(MediaFormat.KEY_FRAME_RATE)
-    // HDR10 and HDR10+ streams are Main 10 to a decoder; many list only Main 10 and still decode them.
+    // Levels are often reported above what decoders claim yet play fine; only the codec, size and profile decide.
     val profile = if (format.containsKey(MediaFormat.KEY_PROFILE)) format.getInteger(MediaFormat.KEY_PROFILE) else -1
-    val candidates = listOf(format) + when (profile) {
+    fun query(profile: Int) = MediaFormat.createVideoFormat(
+      format.getString(MediaFormat.KEY_MIME)!!,
+      format.getInteger(MediaFormat.KEY_WIDTH),
+      format.getInteger(MediaFormat.KEY_HEIGHT),
+    ).apply { if (profile >= 0) setInteger(MediaFormat.KEY_PROFILE, profile) }
+    // HDR10 and HDR10+ streams are Main 10 to a decoder; many list only Main 10 and still decode them.
+    val candidates = listOf(query(profile)) + when (profile) {
       MediaCodecInfo.CodecProfileLevel.HEVCProfileMain10HDR10,
       MediaCodecInfo.CodecProfileLevel.HEVCProfileMain10HDR10Plus ->
-        listOf(MediaFormat(format).apply { setInteger(MediaFormat.KEY_PROFILE, MediaCodecInfo.CodecProfileLevel.HEVCProfileMain10) })
+        listOf(query(MediaCodecInfo.CodecProfileLevel.HEVCProfileMain10))
       else -> emptyList()
     }
     val codecs = MediaCodecList(MediaCodecList.REGULAR_CODECS)

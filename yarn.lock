@@ -3775,6 +3775,22 @@ __metadata:
   languageName: node
   linkType: hard
 
+"@react-native-harness/bridge@patch:@react-native-harness/bridge@npm%3A1.7.0#~/.yarn/patches/@react-native-harness-bridge-npm-1.7.0-d74cdef132.patch":
+  version: 1.7.0
+  resolution: "@react-native-harness/bridge@patch:@react-native-harness/bridge@npm%3A1.7.0#~/.yarn/patches/@react-native-harness-bridge-npm-1.7.0-d74cdef132.patch::version=1.7.0&hash=1ca731"
+  dependencies:
+    "@react-native-harness/platforms": "npm:1.7.0"
+    "@react-native-harness/tools": "npm:1.7.0"
+    pixelmatch: "npm:^7.1.0"
+    pngjs: "npm:^7.0.0"
+    ssim.js: "npm:^3.5.0"
+    tslib: "npm:^2.3.0"
+    web-streams-polyfill: "npm:^4.3.0"
+    ws: "npm:^8.18.2"
+  checksum: 10c0/cf635b3142eebf7a3d67a8b4829c98f561340be3f4db30ab60e52e78c246bf4d405752bd7648735dc6d1908736602425b97c4709f6c768694bd01e22165ee453
+  languageName: node
+  linkType: hard
+
 "@react-native-harness/bundler-metro@npm:1.7.0":
   version: 1.7.0
   resolution: "@react-native-harness/bundler-metro@npm:1.7.0"
