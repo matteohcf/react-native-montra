@@ -16,7 +16,7 @@ import {
 import { accessibilityAction, press } from './support/fiber';
 import { ensureFixture } from './support/fixtures';
 import { SOURCE, transformQuadrants } from './support/quadrants';
-import { screenQuadrants, type Measurable } from './support/screen';
+import { eventually, screenQuadrants, type Measurable } from './support/screen';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { wait, waitFor } from './support/wait';
 
@@ -37,7 +37,9 @@ describe('ui', () => {
     });
     await wait(300);
     // Each tile shows a whole (cover-cropped) frame of the quadrant video.
-    expect(await screenQuadrants(container!, { x: 0, y: 0, width: 80, height: 90 })).toEqual(SOURCE);
+    expect(
+      await eventually(() => screenQuadrants(container!, { x: 0, y: 0, width: 80, height: 90 }), SOURCE),
+    ).toEqual(SOURCE);
   });
 
   it('ui: thumbnails switch source', async () => {
@@ -168,7 +170,7 @@ describe('ui', () => {
     expect(f.width).toBeCloseTo(0.5 * 320 - 4, 0);
     expect(f.height).toBeCloseTo(0.5 * 180 - 4, 0);
     // The centred crop of the quadrant frame still shows all four quadrants, undimmed.
-    expect(await screenQuadrants(inner!)).toEqual(SOURCE);
+    expect(await eventually(() => screenQuadrants(inner!), SOURCE)).toEqual(SOURCE);
   });
 
   it('ui: rotate controls', async () => {
@@ -230,9 +232,8 @@ describe('ui', () => {
     expect(f.x - c.x).toBeCloseTo(50 + 2, 0);
     expect(f.width).toBeCloseTo(200 - 4, 0);
     expect(f.height).toBeCloseTo(300 - 4, 0);
-    expect(await screenQuadrants(inner!)).toEqual(
-      transformQuadrants(SOURCE, { rotation: 90, flipH: false, flipV: false }),
-    );
+    const want = transformQuadrants(SOURCE, { rotation: 90, flipH: false, flipV: false });
+    expect(await eventually(() => screenQuadrants(inner!), want)).toEqual(want);
   });
 });
 

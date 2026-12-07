@@ -1,7 +1,7 @@
 import { View } from 'react-native';
 import { describe, expect, it } from 'react-native-harness';
 import { render } from './support/render';
-import { screenQuadrants, type Measurable } from './support/screen';
+import { eventually, screenQuadrants, type Measurable } from './support/screen';
 
 const box = { width: 200, height: 200 };
 
@@ -21,6 +21,7 @@ describe('screen', () => {
   it('screen sampling reads a plain view', async () => {
     let view: Measurable | null = null;
     await render(<Quadrants viewRef={(v) => (view = v)} />);
-    expect(await screenQuadrants(view!)).toEqual({ tl: 'red', tr: 'green', bl: 'blue', br: 'white' });
+    const want = { tl: 'red', tr: 'green', bl: 'blue', br: 'white' } as const;
+    expect(await eventually(() => screenQuadrants(view!), want)).toEqual(want);
   });
 });

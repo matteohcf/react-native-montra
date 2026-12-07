@@ -67,8 +67,9 @@ else
   adb shell run-as com.montra.example rm -rf cache/montra/exports
   # Seeds MediaStore for sources.harness.ts.
   adb push "$library_fixture" /sdcard/Movies/montra_rot90.mp4 > /dev/null
-  adb shell content call --uri content://media/external/file --method scan_volume --arg external_primary > /dev/null 2>&1 \
-    || adb shell am broadcast -a android.intent.action.MEDIA_SCANNER_SCAN_FILE -d file:///sdcard/Movies/montra_rot90.mp4 > /dev/null
+  # Android 11+ scans with scan_volume, older versions with the broadcast; both run, each ignored where unsupported.
+  adb shell content call --uri content://media/external/file --method scan_volume --arg external_primary > /dev/null 2>&1 || true
+  adb shell am broadcast -a android.intent.action.MEDIA_SCANNER_SCAN_FILE -d file:///sdcard/Movies/montra_rot90.mp4 > /dev/null 2>&1 || true
 fi
 
 node_modules/.bin/react-native-harness --harnessRunner "$platform" "$@"

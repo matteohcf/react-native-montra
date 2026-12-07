@@ -25,6 +25,23 @@ export async function screenQuadrants(
   return quadrantsOfJpeg(await screenshot(view, region));
 }
 
+// Polls `read` until it returns `expected`, for up to `timeoutMs`, and returns the last read: slow CI machines
+// can show a stale or not yet laid out frame for seconds.
+export async function eventually<T extends object>(
+  read: () => Promise<T>,
+  expected: T,
+  timeoutMs = 10_000,
+): Promise<T> {
+  const key = (v: object) => JSON.stringify(Object.entries(v).sort());
+  const start = Date.now();
+  let last = await read();
+  while (key(last) !== key(expected) && Date.now() - start < timeoutMs) {
+    await new Promise<void>((resolve) => setTimeout(() => resolve(), 500));
+    last = await read();
+  }
+  return last;
+}
+
 // RGB at the centre of each quadrant (tl, tr, bl, br) of what the screen shows inside `view`.
 export async function screenPixels(
   view: Measurable,

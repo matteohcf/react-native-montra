@@ -13,7 +13,7 @@ import {
 } from '@react-native-montra/core';
 import { crop, trim, videoProject } from './support/projects';
 import { quadrantsOf, transformQuadrants, type Quadrants } from './support/quadrants';
-import { screenPixels, screenQuadrants, type Measurable } from './support/screen';
+import { eventually, screenPixels, screenQuadrants, type Measurable } from './support/screen';
 
 const SIZE = { width: 240, height: 240 };
 const wait = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
@@ -63,15 +63,17 @@ async function mount(project: EditProject, options: { paused?: boolean; info?: M
     ready: () => waitFor(() => duration),
     readyCount: () => readyCount,
     handle: () => handle!,
-    // Quadrant colours of the output frame as shown on screen.
-    quadrants: async (): Promise<Quadrants> => {
+    // Quadrant colours of the output frame as shown on screen; with `expected`, waits until they match it.
+    quadrants: async (expected?: Quadrants): Promise<Quadrants> => {
       const info = await probe(current.clips[0].source.uri);
       const { clip } = previewLayout(current, info, SIZE, 'contain');
+      const read = () => screenQuadrants(container!, clip);
+      if (expected) return eventually(read, expected);
       // Let the frame settle: slow machines show a stale or half-applied frame for a moment.
       let last = '';
       for (let i = 0; i < 8; i++) {
         await wait(500);
-        const now = await screenQuadrants(container!, clip);
+        const now = await read();
         if (JSON.stringify(now) === last) return now;
         last = JSON.stringify(now);
       }
@@ -98,14 +100,16 @@ describe('preview', () => {
   it('preview: shows quadrants', async () => {
     const m = await mount(await videoProject(QUADS));
     await m.ready();
-    expect(await m.quadrants()).toEqual({ tl: 'red', tr: 'green', bl: 'blue', br: 'white' });
+    const want: Quadrants = { tl: 'red', tr: 'green', bl: 'blue', br: 'white' };
+    expect(await m.quadrants(want)).toEqual(want);
     m.unmount();
   });
 
   it('preview: crop', async () => {
     const m = await mount(await videoProject(QUADS, crop({ x: 0, y: 0, width: 0.5, height: 1 })));
     await m.ready();
-    expect(await m.quadrants()).toEqual({ tl: 'red', tr: 'red', bl: 'blue', br: 'blue' });
+    const want: Quadrants = { tl: 'red', tr: 'red', bl: 'blue', br: 'blue' };
+    expect(await m.quadrants(want)).toEqual(want);
     m.unmount();
   });
 
@@ -116,9 +120,8 @@ describe('preview', () => {
     const m = await mount(project);
     await m.ready();
     const upright = await quadrantsOf(project.clips[0].source.uri);
-    expect(await m.quadrants()).toEqual(
-      transformQuadrants(upright, { rotation: 90, flipH: true, flipV: false }),
-    );
+    const want = transformQuadrants(upright, { rotation: 90, flipH: true, flipV: false });
+    expect(await m.quadrants(want)).toEqual(want);
     m.unmount();
   });
 
@@ -141,7 +144,8 @@ describe('preview', () => {
     const flipped: EditProject = JSON.parse(JSON.stringify(project));
     flipped.clips[0].transform.flipH = true;
     await m.rerender(flipped);
-    expect(await m.quadrants()).toEqual({ tl: 'green', tr: 'red', bl: 'white', br: 'blue' });
+    const want: Quadrants = { tl: 'green', tr: 'red', bl: 'white', br: 'blue' };
+    expect(await m.quadrants(want)).toEqual(want);
     m.unmount();
   });
 
@@ -165,7 +169,8 @@ describe('preview', () => {
     expect([gray(px), px[1]![1]! > 120]).toEqual([true, true]);
     await m.rerender(project);
     await shows((p) => !gray(p));
-    expect(await m.quadrants()).toEqual({ tl: 'red', tr: 'green', bl: 'blue', br: 'white' });
+    const want: Quadrants = { tl: 'red', tr: 'green', bl: 'blue', br: 'white' };
+    expect(await m.quadrants(want)).toEqual(want);
     m.unmount();
   });
 
