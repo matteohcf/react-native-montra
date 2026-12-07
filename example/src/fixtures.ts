@@ -34,9 +34,6 @@ export type FixtureEntry = {
 
 export const fixtures = manifest.fixtures as FixtureEntry[];
 
-// Android 7's extractor reports no HDR color info and skips PCM, ALAC, Opus and AC-3 tracks in MP4 / MOV.
-export const legacyExtractor = Platform.OS === 'android' && (Platform.Version as number) < 26;
-
 export const unsupportedHere = (f: FixtureEntry): Support | undefined =>
   f.unsupported?.[Platform.OS as 'ios' | 'android'];
 

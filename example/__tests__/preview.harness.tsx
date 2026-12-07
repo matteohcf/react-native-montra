@@ -1,5 +1,6 @@
 import { View } from 'react-native';
-import { describe, expect, it, render } from 'react-native-harness';
+import { describe, expect, it } from 'react-native-harness';
+import { render } from './support/render';
 import {
   exportProject,
   MediaPreview,

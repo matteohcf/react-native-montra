@@ -35,7 +35,9 @@ runs:
       id: app
       with:
         path: ${{ inputs.platform == 'ios' && 'example/ios/build/Build/Products/Debug-iphonesimulator/MontraExample.app' || 'example/android/app/build/outputs/apk/debug/app-debug.apk' }}
-        key: app-${{ inputs.platform }}-${{ inputs.arch }}-${{ runner.os }}-${{ hashFiles('yarn.lock', '.yarn/patches/**', 'packages/core/ios/**', 'packages/core/android/src/**', 'packages/core/android/*.gradle', 'packages/core/android/*.properties', 'packages/core/nitrogen/**', 'packages/core/*.podspec', 'packages/core/nitro.json', 'example/app.json', 'example/ios/Podfile*', 'example/ios/MontraExample/**', 'example/ios/MontraExample.xcodeproj/**', 'example/android/*.gradle', 'example/android/*.properties', 'example/android/app/src/**', 'example/android/app/*.gradle') }}
+        # Each platform's build depends only on its own native code and the shared Nitro bindings. iOS pins its native
+        # dependencies in Podfile.lock; Android's come from yarn.lock.
+        key: app-${{ inputs.platform }}-${{ inputs.arch }}-${{ runner.os }}-${{ hashFiles('packages/core/nitrogen/**', 'packages/core/nitro.json', 'example/app.json') }}-${{ inputs.platform == 'ios' && hashFiles('packages/core/ios/**', 'packages/core/*.podspec', 'example/ios/Podfile*', 'example/ios/MontraExample/**', 'example/ios/MontraExample.xcodeproj/**') || hashFiles('yarn.lock', 'packages/core/android/src/**', 'packages/core/android/*.gradle', 'packages/core/android/*.properties', 'example/android/*.gradle', 'example/android/*.properties', 'example/android/app/src/**', 'example/android/app/*.gradle') }}
 
     - if: steps.app.outputs.cache-hit != 'true' && inputs.platform == 'android'
       uses: actions/setup-java@v4

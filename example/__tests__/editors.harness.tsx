@@ -8,7 +8,8 @@ import {
   type StyleProp,
   type ViewStyle,
 } from 'react-native';
-import { describe, expect, it, render } from 'react-native-harness';
+import { describe, expect, it } from 'react-native-harness';
+import { render } from './support/render';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { cache, createVideoProject, exportProject, probe, type ImageResult } from '@montra/core';
 import { Pressable, Text } from 'react-native';

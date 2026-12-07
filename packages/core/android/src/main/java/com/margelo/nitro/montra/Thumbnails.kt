@@ -140,19 +140,16 @@ object Thumbnails {
     } finally {
       extractor.release()
     } ?: return
-    // Dolby Vision plays through its HEVC or AVC base layer, which Media3 picks; the frame timeout still guards it.
-    if (format.getString(MediaFormat.KEY_MIME) == MediaFormat.MIMETYPE_VIDEO_DOLBY_VISION) return
-    // Levels are often reported above what decoders claim yet play fine, and old H.264 decoders list only Baseline
-    // yet decode High. Only HEVC's profile matters here: it tells 10-bit from 8-bit.
-    val mime = format.getString(MediaFormat.KEY_MIME)!!
-    val profile = if (mime == MediaFormat.MIMETYPE_VIDEO_HEVC && format.containsKey(MediaFormat.KEY_PROFILE))
-      format.getInteger(MediaFormat.KEY_PROFILE) else -1
-    fun query(profile: Int) = MediaFormat.createVideoFormat(
-      mime,
-      // Old decoders accept only sizes in whole macroblocks yet decode any size.
-      (format.getInteger(MediaFormat.KEY_WIDTH) + 15) / 16 * 16,
-      (format.getInteger(MediaFormat.KEY_HEIGHT) + 15) / 16 * 16,
-    ).apply { if (profile >= 0) setInteger(MediaFormat.KEY_PROFILE, profile) }
+    // Only HEVC needs checking: 10-bit streams are what phones lack decoders for. Old decoders misreport the sizes
+    // and H.264 profiles they handle, so asking about anything else turns away files they decode fine.
+    if (format.getString(MediaFormat.KEY_MIME) != MediaFormat.MIMETYPE_VIDEO_HEVC) return
+    // Levels are often reported above what decoders claim yet play fine; the profile tells 10-bit from 8-bit.
+    // Old decoders accept only landscape sizes in whole macroblocks, yet decode portrait and odd sizes.
+    val profile = if (format.containsKey(MediaFormat.KEY_PROFILE)) format.getInteger(MediaFormat.KEY_PROFILE) else -1
+    val (long, short) = listOf(MediaFormat.KEY_WIDTH, MediaFormat.KEY_HEIGHT)
+      .map { (format.getInteger(it) + 15) / 16 * 16 }.sortedDescending()
+    fun query(profile: Int) = MediaFormat.createVideoFormat(MediaFormat.MIMETYPE_VIDEO_HEVC, long, short)
+      .apply { if (profile >= 0) setInteger(MediaFormat.KEY_PROFILE, profile) }
     // HDR10 and HDR10+ streams are Main 10 to a decoder; many list only Main 10 and still decode them.
     val candidates = listOf(query(profile)) + when (profile) {
       MediaCodecInfo.CodecProfileLevel.HEVCProfileMain10HDR10,

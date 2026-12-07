@@ -1,11 +1,17 @@
 package com.margelo.nitro.montra
 
 import android.media.MediaCodecList
+import android.net.Uri
 import android.media.MediaExtractor
 import android.media.MediaFormat
 import android.media.MediaMetadataRetriever
 import android.os.Build
+import androidx.media3.common.C
+import androidx.media3.common.MediaItem
+import androidx.media3.common.MimeTypes
+import androidx.media3.inspector.MetadataRetriever
 import com.margelo.nitro.montra.MontraException.Companion.UNSUPPORTED_FORMAT
+import java.util.concurrent.TimeUnit
 import java.nio.ByteBuffer
 import kotlin.math.roundToLong
 
@@ -36,8 +42,9 @@ object Probe {
       val (prerollUs, videoEndUs, tailFps) =
         ensureSamplesReadable(extractor, videoIndex, format, format.longOrNull(MediaFormat.KEY_DURATION) ?: containerUs)
       // Some retrievers (API 35) count the hidden preroll in the duration too: drop it when the frames end before.
-      val durationUs =
-        if (prerollUs > 0 && containerUs - prerollUs >= videoEndUs - 100_000L) containerUs - prerollUs else containerUs
+      val legacy = if (Build.VERSION.SDK_INT < 30) media3Facts(source.uri) else null
+      val durationUs = legacy?.durationUs
+        ?: if (prerollUs > 0 && containerUs - prerollUs >= videoEndUs - 100_000L) containerUs - prerollUs else containerUs
 
       val width = format.getInteger(MediaFormat.KEY_WIDTH)
       val height = format.getInteger(MediaFormat.KEY_HEIGHT)
@@ -56,8 +63,8 @@ object Probe {
         rotation = rotation.toDouble(),
         fps = frameRate(format, retriever, durationUs).takeIf { it > 0 } ?: tailFps,
         videoCodec = codecName(format.getString(MediaFormat.KEY_MIME) ?: ""),
-        hasAudio = hasAudio,
-        isHDR = isHDR(format),
+        hasAudio = hasAudio || legacy?.hasAudio == true,
+        isHDR = isHDR(format) || legacy?.isHDR == true,
         fileSize = source.fileSize.toDouble(),
         mimeType = source.mimeType ?: "video/mp4",
       )
@@ -117,6 +124,23 @@ object Probe {
     val tailFps = if (tailSamples > 1 && lastSampleUs > tailFirstUs) (tailSamples - 1) * 1e6 / (lastSampleUs - tailFirstUs) else 0.0
     return Triple(-firstSampleUs, lastSampleUs + frameUs, tailFps)
   }
+
+  private class Facts(val durationUs: Long?, val hasAudio: Boolean, val isHDR: Boolean)
+
+  // Android 10 and older extractors ignore MP4 edit lists (so a passthrough trim reads longer than it plays), and
+  // Android 7 also misses HDR color info and PCM, ALAC, Opus and AC-3 tracks. Media3's own extractors read all of it.
+  private fun media3Facts(uri: Uri): Facts? = runCatching {
+    MetadataRetriever.Builder(Paths.context, MediaItem.fromUri(uri)).build().use { retriever ->
+      val groups = retriever.retrieveTrackGroups().get(10, TimeUnit.SECONDS)
+      val formats = (0 until groups.length).flatMap { g -> (0 until groups[g].length).map { groups[g].getFormat(it) } }
+      val video = formats.firstOrNull { MimeTypes.isVideo(it.sampleMimeType) }
+      Facts(
+        durationUs = retriever.retrieveDurationUs().get(10, TimeUnit.SECONDS).takeIf { it != C.TIME_UNSET && it > 0 },
+        hasAudio = formats.any { MimeTypes.isAudio(it.sampleMimeType) },
+        isHDR = video?.colorInfo?.colorTransfer.let { it == C.COLOR_TRANSFER_HLG || it == C.COLOR_TRANSFER_ST2084 },
+      )
+    }
+  }.getOrNull()
 
   // Media3 decodes audio with the platform codecs only. Audio none of them reads (ALAC, AC-3 on most phones)
   // would otherwise fail at export, after the user has edited the clip.

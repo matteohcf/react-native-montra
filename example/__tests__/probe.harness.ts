@@ -1,13 +1,6 @@
 import { describe, expect, it } from 'react-native-harness';
 import { MontraError, probe, type MontraErrorCode } from '@montra/core';
-import {
-  ensureFixture,
-  fixturePath,
-  fixtures,
-  fixtureUri,
-  legacyExtractor,
-  unsupportedHere,
-} from './support/fixtures';
+import { ensureFixture, fixturePath, fixtures, fixtureUri, unsupportedHere } from './support/fixtures';
 import { rejectsWith } from './support/assert';
 
 describe('probe', () => {
@@ -24,7 +17,6 @@ describe('probe', () => {
       if (!info) return;
       const { durationToleranceMs = 100, durationMs, fps, kind = 'video', ...exact } = fixture.expect!;
       for (const [key, want] of Object.entries(exact)) {
-        if (legacyExtractor && (key === 'isHDR' || key === 'hasAudio')) continue;
         expect({ key, value: info[key as keyof typeof info] }).toEqual({ key, value: want });
       }
       if (durationMs !== undefined)

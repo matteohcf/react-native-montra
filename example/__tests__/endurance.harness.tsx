@@ -1,5 +1,6 @@
 import { View } from 'react-native';
-import { describe, expect, it, render } from 'react-native-harness';
+import { describe, expect, it } from 'react-native-harness';
+import { render } from './support/render';
 import { exportProject, frameAt, MediaPreview, probe, thumbnails, type EditProject } from '@montra/core';
 import { ensureFixture } from './support/fixtures';
 import { videoProject } from './support/projects';

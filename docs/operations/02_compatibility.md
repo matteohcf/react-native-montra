@@ -45,7 +45,7 @@ What phones record, as checked by `formats.harness.tsx` on both platforms: probe
 | Odd sizes (718×1278) | ✅ | ✅ |
 | WebM (VP9 + Opus) | rejected | ✅ on Android 11+ |
 
-Android 7 (API 24-25) reads less: its extractor reports no HDR metadata (`isHDR` is false), does not see PCM, ALAC, Opus or AC-3 audio in MP4 / MOV (`hasAudio` is false), cannot open HEIC (Android 9+) and rejects some HEVC files.
+On Android 10 and older `probe` reads duration, audio tracks and HDR metadata with Media3's extractors: the platform ones ignore MP4 edit lists (a passthrough trim would read longer than it plays) and, on Android 7, miss HDR color info and PCM, ALAC, Opus and AC-3 tracks. Android 7 still cannot open HEIC (Android 9+) and some 10-bit HEVC files.
 
 Android checks the audio decoder in `probe`, so a clip is turned down before it is edited rather than at save.
 

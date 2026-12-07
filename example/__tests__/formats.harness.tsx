@@ -1,5 +1,6 @@
 import { Platform, View } from 'react-native';
-import { describe, expect, it, render } from 'react-native-harness';
+import { describe, expect, it } from 'react-native-harness';
+import { render } from './support/render';
 import {
   exportProject,
   frameAt,
@@ -9,7 +10,7 @@ import {
   thumbnails,
   type EditProject,
 } from '@montra/core';
-import { ensureFixture, fixtures, legacyExtractor, unsupportedHere } from './support/fixtures';
+import { ensureFixture, fixtures, unsupportedHere } from './support/fixtures';
 import { nearlyFull, trim, videoProject } from './support/projects';
 import { pixelsOfFile } from './support/quadrants';
 import { waitFor } from './support/wait';
@@ -67,10 +68,7 @@ describe('formats', () => {
       const support = unsupportedHere(fixture);
       const outcome = await supported(async () => {
         const uri = await ensureFixture(file);
-        const source = await probe(uri);
-        // Media3 reads audio tracks the legacy extractor misses, so the export can gain sound there.
-        const audio = (info: { hasAudio: boolean }) =>
-          expect(info.hasAudio).toBe(legacyExtractor && !source.hasAudio ? info.hasAudio : source.hasAudio);
+        await probe(uri);
         const thumbs = await thumbnails(uri, { count: 3, maxSize: 160 });
         expect(thumbs.length).toBe(3);
         for (const t of thumbs)
@@ -94,22 +92,13 @@ describe('formats', () => {
           ok: true,
         });
         expect(Math.abs(out.uprightWidth / out.uprightHeight - upright)).toBeLessThan(0.03);
-        audio(out);
+        expect(out.hasAudio).toBe(want.hasAudio);
         expect(await looksReal((await frameAt(transcoded.uri, 1000, { maxSize: 160 })).uri)).toBe(true);
 
         const cut = await exportProject(await videoProject(file, trim(500, 1500))).promise;
         const cutInfo = await probe(cut.uri);
-        // A passthrough cut starts at the keyframe before; extractors that ignore the edit list (API <= 29)
-        // count that preroll too, up to one GOP (1 s here).
-        const [min, max] = cut.passthrough ? [900, 2100] : [850, 1150];
-        expect({
-          cutMs: cutInfo.durationMs,
-          ok: cutInfo.durationMs >= min && cutInfo.durationMs <= max,
-        }).toEqual({
-          cutMs: cutInfo.durationMs,
-          ok: true,
-        });
-        audio(cutInfo);
+        expect(Math.abs(cutInfo.durationMs - 1000)).toBeLessThan(cut.passthrough ? 600 : 150);
+        expect(cutInfo.hasAudio).toBe(want.hasAudio);
         expect(Math.abs(cutInfo.uprightWidth / cutInfo.uprightHeight - upright)).toBeLessThan(0.03);
       });
       if (support === 'always') expect(outcome).not.toBe('ok');
