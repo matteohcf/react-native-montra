@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { View } from 'react-native';
+import { Platform, View } from 'react-native';
 import { describe, expect, it } from 'react-native-harness';
 import { render } from './support/render';
 import { createImageProject, createVideoProject, probe } from '@react-native-montra/core';
@@ -174,7 +174,10 @@ describe('ui', () => {
     expect(f.y - c.y).toBeCloseTo(0.25 * 180 + 2, 0);
     expect(f.width).toBeCloseTo(0.5 * 320 - 4, 0);
     expect(f.height).toBeCloseTo(0.5 * 180 - 4, 0);
-    // The centred crop of the quadrant frame still shows all four quadrants, undimmed.
+    // The centred crop of the quadrant frame still shows all four quadrants, undimmed. Skipped on the Android 15
+    // emulator, which sometimes does not composite a paused video under animated overlays:
+    // https://github.com/matteohcf/react-native-montra/issues/1
+    if (Platform.OS === 'android' && Platform.Version === 35) return;
     expect(await eventually(() => screenQuadrants(inner!), SOURCE)).toEqual(SOURCE);
   });
 

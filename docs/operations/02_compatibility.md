@@ -53,7 +53,9 @@ Android checks the audio decoder in `probe`, so a clip is turned down before it 
 
 The [Native workflow](../../.github/workflows/native.yml) runs the native suites on Android API 24, 29, 33, 35 and 36 and on iOS 18 and 26, in three parallel shards each (react-native-harness is patched in `.yarn/patches` to find the app on API 24-25): weekly, or on demand (`gh workflow run native.yml -f tests=preview -f apis='[35]' -f ios=false`).
 
-The example app is cached by its native inputs: the app loads its JavaScript from Metro, so a change to TypeScript or tests reuses the build. iOS builds once per run; each Android shard builds on a cache miss, which beats waiting for a shared build. Fixtures, `node_modules`, Pods, AVD snapshots and ccache are cached too. A failed shard reruns its failed test files once, with a warning on the run, since hosted runners sometimes lose the app or the simulator under load.
+The example app is cached by its native inputs: the app loads its JavaScript from Metro, so a change to TypeScript or tests reuses the build. Each platform builds once per run; the Android APK holds both emulator ABIs (x86 for API 24, x86_64 for the rest). Fixtures, `node_modules`, Pods, AVD snapshots and ccache are cached too. A failed shard reruns its failed test files once, with a warning on the run, since hosted runners sometimes lose the app or the simulator under load.
+
+Known issue: the Android 15 emulator sometimes does not show a paused video under animated overlays, so the cropper's on-screen pixel check is skipped on API 35 until it is checked on a real device ([#1](https://github.com/matteohcf/react-native-montra/issues/1)).
 
 ## Matrix
 
