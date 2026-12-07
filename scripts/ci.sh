@@ -2,7 +2,7 @@
 # Full CI: everything must pass before work is handed back. GitHub Actions runs the same stages per platform.
 # STAGES picks a subset (js, ios, android); all by default.
 # Native stages use the newest iPhone simulator on the newest iOS runtime and the first AVD, unless
-# DEVICE_MODEL / IOS_VERSION / AVD_NAME are set.
+# DEVICE_MODEL / IOS_VERSION / AVD_NAME are set. IOS_MAJOR limits the pick to one iOS major version.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
@@ -10,7 +10,9 @@ if [ -z "${DEVICE_MODEL:-}" ] && [[ " ${STAGES:-ios} " == *" ios "* ]]; then
   read -r DEVICE_MODEL IOS_VERSION < <(xcrun simctl list devices available -j | node -e '
     const { devices } = JSON.parse(require("fs").readFileSync(0, "utf8"));
     const version = (k) => (k.match(/iOS-(\d+)-(\d+)/) || []).slice(1).map(Number);
-    const runtime = Object.keys(devices).filter((k) => version(k).length && devices[k].some((d) => d.name.startsWith("iPhone")))
+    const major = Number(process.env.IOS_MAJOR) || 0;
+    const runtime = Object.keys(devices)
+      .filter((k) => version(k).length && (!major || version(k)[0] === major) && devices[k].some((d) => d.name.startsWith("iPhone")))
       .sort((a, b) => version(a)[0] - version(b)[0] || version(a)[1] - version(b)[1]).pop();
     const phone = devices[runtime].filter((d) => d.name.startsWith("iPhone")).pop();
     console.log(phone.name.replace(/ /g, " "), version(runtime).join("."));

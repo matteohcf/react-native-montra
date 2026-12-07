@@ -46,6 +46,10 @@ What phones record, as checked by `formats.harness.tsx` on both platforms: probe
 
 Android checks the audio decoder in `probe`, so a clip is turned down before it is edited rather than at save.
 
+## OS versions
+
+The [Compat workflow](../../.github/workflows/compat.yml) runs the engine suites on Android API 24, 29, 33, 35 and 36 and on iOS 18 and 26: monthly, or on demand with a test path pattern (`gh workflow run compat.yml -f tests=ui`).
+
 ## Matrix
 
 `yarn ci:matrix` (`node scripts/matrix.mjs [--only <id>] [--platform ios|android]`):

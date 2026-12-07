@@ -58,6 +58,26 @@ jobs:
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
       - uses: gradle/actions/setup-gradle@v4
+      - uses: actions/cache@v4
+        id: avd
+        with:
+          path: |
+            ~/.android/avd/*
+            ~/.android/adb*
+          key: avd-35-v1
+      - if: steps.avd.outputs.cache-hit != 'true'
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          arch: x86_64
+          target: google_apis
+          avd-name: test
+          ram-size: 4096M
+          disk-size: 8G
+          force-avd-creation: false
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim
+          disable-animations: false
+          script: echo snapshot saved
       - uses: reactivecircus/android-emulator-runner@v2
         env:
           STAGES: android
@@ -72,7 +92,8 @@ jobs:
           avd-name: test
           ram-size: 4096M
           disk-size: 8G
-          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
+          force-avd-creation: false
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot-save -noaudio -no-boot-anim
           script: bash scripts/ci.sh
 
   ios:
@@ -100,6 +121,10 @@ jobs:
       - run: corepack enable
       - run: yarn install --immutable
       - run: brew install ffmpeg jpeg-turbo webp
+      - uses: actions/cache@v4
+        with:
+          path: example/ios/Pods
+          key: pods-macos-26-${{ hashFiles('example/ios/Podfile.lock') }}
       - run: bundle exec pod install --project-directory=ios
         working-directory: example
       - run: bash scripts/ci.sh
