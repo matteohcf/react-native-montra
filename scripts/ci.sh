@@ -42,6 +42,15 @@ stage() {
   fi
 }
 
+# CI shards: about equal halves of the engine suites, and the editor UI. Real media, HDR, stress and benchmarks
+# only run without a shard.
+case "${SHARD:-}" in
+  engine-a) NATIVE_TEST_ARGS='__tests__/(image|transcode|probe|quadrants|compress)\.' ;;
+  engine-b) NATIVE_TEST_ARGS='__tests__/(preview|export|thumbnails|cache|formats|sources|endurance)\.' ;;
+  ui) NATIVE_TEST_ARGS='__tests__/(ui|editors|screen)\.' ;;
+  custom) NATIVE_TEST_ARGS="$TESTS" ;;
+esac
+
 STAGES="${STAGES:-js ios android}"
 if [[ " $STAGES " == *" js "* ]]; then
   stage lint yarn lint

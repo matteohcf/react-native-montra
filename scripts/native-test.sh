@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Runs the harness tests (example/__tests__/*.harness.ts) against the real native engine.
 # Usage: scripts/native-test.sh ios|android [extra react-native-harness args]
-# SKIP_BUILD=1 reuses the last debug build. ANDROID_ARCH picks the ABI (x86_64 on Linux CI emulators).
+# SKIP_BUILD=1 reuses the last debug build; BUILD_ONLY=1 builds and stops. ANDROID_ARCH picks the ABI (x86_64 on
+# Linux CI emulators).
 set -euo pipefail
 platform="${1:?usage: native-test.sh ios|android}"
 shift
@@ -9,6 +10,20 @@ cd "$(dirname "$0")/.."
 root="$PWD"
 mkdir -p "$root/.superpowers"
 library_fixture="$root/fixtures/generated/h264_rot90_6s.mp4"
+
+if [ -z "${SKIP_BUILD:-}" ]; then
+  if [ "$platform" = ios ]; then
+    (cd example/ios && xcodebuild -workspace MontraExample.xcworkspace -scheme MontraExample -configuration Debug \
+      -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath build \
+      CODE_SIGNING_ALLOWED=NO build > "$root/.superpowers/native-build-ios.log" 2>&1) \
+      || { tail -40 "$root/.superpowers/native-build-ios.log"; exit 1; }
+  else
+    (cd example/android && ./gradlew assembleDebug -PreactNativeArchitectures="${ANDROID_ARCH:-arm64-v8a}" \
+      > "$root/.superpowers/native-build-android.log" 2>&1) \
+      || { tail -40 "$root/.superpowers/native-build-android.log"; exit 1; }
+  fi
+fi
+[ -n "${BUILD_ONLY:-}" ] && exit 0
 
 yarn fixtures > /dev/null
 
@@ -29,12 +44,6 @@ if [ "$platform" = ios ]; then
     console.log(d.udid);
   ' "$model" "$version")
   xcrun simctl bootstatus "$udid" -b > /dev/null
-  if [ -z "${SKIP_BUILD:-}" ]; then
-    (cd ios && xcodebuild -workspace MontraExample.xcworkspace -scheme MontraExample -configuration Debug \
-      -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath build \
-      CODE_SIGNING_ALLOWED=NO build > "$root/.superpowers/native-build-ios.log" 2>&1) \
-      || { tail -40 "$root/.superpowers/native-build-ios.log"; exit 1; }
-  fi
   export HARNESS_APP_PATH="$root/example/ios/build/Build/Products/Debug-iphonesimulator/MontraExample.app"
   # Install ourselves: harness reuses an installed app (a stale one included), and privacy grants need it installed.
   xcrun simctl install "$udid" "$HARNESS_APP_PATH"
@@ -51,10 +60,6 @@ else
     emulator -avd "$avd" -no-window -no-audio -no-boot-anim > /dev/null 2>&1 &
     adb wait-for-device
     until [ "$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = 1 ]; do sleep 2; done
-  fi
-  if [ -z "${SKIP_BUILD:-}" ]; then
-    (cd android && ./gradlew assembleDebug -PreactNativeArchitectures="${ANDROID_ARCH:-arm64-v8a}" > "$root/.superpowers/native-build-android.log" 2>&1) \
-      || { tail -40 "$root/.superpowers/native-build-android.log"; exit 1; }
   fi
   export HARNESS_APP_PATH="$root/example/android/app/build/outputs/apk/debug/app-debug.apk"
   adb install -r -g "$HARNESS_APP_PATH" > /dev/null

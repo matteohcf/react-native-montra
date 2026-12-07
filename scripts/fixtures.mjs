@@ -2,11 +2,13 @@
 // ffmpeg is a dev-only tool here; it is never a dependency of the library.
 import { Buffer } from 'node:buffer';
 import { execFileSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import {
   copyFileSync,
   existsSync,
   mkdirSync,
   openSync,
+  readdirSync,
   readFileSync,
   readSync,
   statSync,
@@ -515,6 +517,23 @@ function verify(entry, path) {
   return errors;
 }
 
+// Verified once per recipe set: a CI cache hit then needs neither ffmpeg nor the image tools.
+const stampPath = join(outDir, '.verified');
+const hash = createHash('sha256');
+for (const file of [join(root, 'fixtures', 'manifest.json'), fileURLToPath(import.meta.url)])
+  hash.update(readFileSync(file));
+for (const file of existsSync(staticDir) ? readdirSync(staticDir).sort() : [])
+  hash.update(readFileSync(join(staticDir, file)));
+const stamp = hash.digest('hex');
+if (
+  existsSync(stampPath) &&
+  readFileSync(stampPath, 'utf8') === stamp &&
+  manifest.fixtures.every((entry) => existsSync(join(outDir, entry.file)))
+) {
+  console.log(`· ${manifest.fixtures.length} fixtures verified`);
+  process.exit(0);
+}
+
 mkdirSync(outDir, { recursive: true });
 let failures = 0;
 for (const entry of manifest.fixtures) {
@@ -530,3 +549,4 @@ for (const entry of manifest.fixtures) {
   }
 }
 if (failures) process.exit(1);
+writeFileSync(stampPath, stamp);

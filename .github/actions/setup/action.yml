@@ -1,0 +1,86 @@
+name: Setup
+description: Node modules, test fixtures and the example app for one platform, each from cache when nothing changed.
+
+inputs:
+  platform:
+    description: ios or android
+    required: true
+  arch:
+    description: Android ABI
+    default: x86_64
+
+runs:
+  using: composite
+  steps:
+    - uses: ./.github/actions/node
+
+    # Verified fixtures need no media tools; only a cache miss generates them.
+    - uses: actions/cache@v4
+      id: fixtures
+      with:
+        path: fixtures/generated
+        key: fixtures-${{ runner.os }}-${{ hashFiles('fixtures/manifest.json', 'fixtures/real.json', 'scripts/fixtures.mjs', 'fixtures/static/**') }}
+    - if: steps.fixtures.outputs.cache-hit != 'true' && runner.os == 'Linux'
+      run: sudo apt-get update && sudo apt-get install -y ffmpeg libjpeg-turbo-progs webp libheif-examples libheif-plugin-x265 libheif-plugin-libde265 imagemagick
+      shell: bash
+    - if: steps.fixtures.outputs.cache-hit != 'true' && runner.os == 'macOS'
+      run: brew install ffmpeg jpeg-turbo webp
+      shell: bash
+    - if: steps.fixtures.outputs.cache-hit != 'true'
+      run: yarn fixtures
+      shell: bash
+
+    # The app loads its JavaScript from Metro, so a build depends only on native inputs.
+    - uses: actions/cache/restore@v4
+      id: app
+      with:
+        path: ${{ inputs.platform == 'ios' && 'example/ios/build/Build/Products/Debug-iphonesimulator/MontraExample.app' || 'example/android/app/build/outputs/apk/debug/app-debug.apk' }}
+        key: app-${{ inputs.platform }}-${{ inputs.arch }}-${{ runner.os }}-${{ hashFiles('yarn.lock', '.yarn/patches/**', 'packages/core/ios/**', 'packages/core/android/src/**', 'packages/core/android/*.gradle', 'packages/core/android/*.properties', 'packages/core/nitrogen/**', 'packages/core/*.podspec', 'packages/core/nitro.json', 'example/app.json', 'example/ios/Podfile*', 'example/ios/MontraExample/**', 'example/ios/MontraExample.xcodeproj/**', 'example/android/*.gradle', 'example/android/*.properties', 'example/android/app/src/**', 'example/android/app/*.gradle') }}
+
+    - if: steps.app.outputs.cache-hit != 'true' && inputs.platform == 'android'
+      uses: actions/setup-java@v4
+      with:
+        distribution: zulu
+        java-version: 17
+    - if: steps.app.outputs.cache-hit != 'true' && inputs.platform == 'android'
+      uses: gradle/actions/setup-gradle@v4
+
+    - if: steps.app.outputs.cache-hit != 'true' && inputs.platform == 'ios'
+      uses: ruby/setup-ruby@v1
+      with:
+        ruby-version: '3.3'
+        bundler-cache: true
+        working-directory: example
+    - if: steps.app.outputs.cache-hit != 'true' && inputs.platform == 'ios'
+      run: brew install ccache
+      shell: bash
+    - if: steps.app.outputs.cache-hit != 'true' && inputs.platform == 'ios'
+      uses: actions/cache@v4
+      with:
+        path: ~/Library/Caches/ccache
+        key: ccache-${{ runner.os }}-${{ github.run_id }}-${{ github.job }}
+        restore-keys: ccache-${{ runner.os }}-
+    - if: steps.app.outputs.cache-hit != 'true' && inputs.platform == 'ios'
+      uses: actions/cache@v4
+      with:
+        path: example/ios/Pods
+        key: pods-${{ runner.os }}-${{ hashFiles('example/ios/Podfile.lock') }}
+    - if: steps.app.outputs.cache-hit != 'true' && inputs.platform == 'ios'
+      run: bundle exec pod install --project-directory=ios
+      working-directory: example
+      shell: bash
+      env:
+        USE_CCACHE: '1'
+
+    - if: steps.app.outputs.cache-hit != 'true'
+      run: bash scripts/native-test.sh ${{ inputs.platform }}
+      shell: bash
+      env:
+        BUILD_ONLY: '1'
+        ANDROID_ARCH: ${{ inputs.arch }}
+    # Saved right away, so a failing test run still leaves the build for the next one.
+    - if: steps.app.outputs.cache-hit != 'true'
+      uses: actions/cache/save@v4
+      with:
+        path: ${{ inputs.platform == 'ios' && 'example/ios/build/Build/Products/Debug-iphonesimulator/MontraExample.app' || 'example/android/app/build/outputs/apk/debug/app-debug.apk' }}
+        key: ${{ steps.app.outputs.cache-primary-key }}

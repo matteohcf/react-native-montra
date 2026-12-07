@@ -1,0 +1,22 @@
+name: Node
+description: Node 22 and the workspace's node_modules, restored from cache when yarn.lock is unchanged.
+
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-node@v4
+      with:
+        node-version: 22
+    - run: corepack enable
+      shell: bash
+    - uses: actions/cache@v4
+      id: modules
+      with:
+        path: |
+          node_modules
+          example/node_modules
+          packages/*/node_modules
+        key: modules-${{ runner.os }}-${{ hashFiles('yarn.lock', '.yarn/patches/**') }}
+    - if: steps.modules.outputs.cache-hit != 'true'
+      run: yarn install --immutable
+      shell: bash
