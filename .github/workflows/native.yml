@@ -105,7 +105,7 @@ jobs:
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot-save -noaudio -no-boot-anim
           # On failure the logcat goes to the artifacts. The emulator sometimes hangs on shutdown after the tests (seen on
           # API 29), so it is killed outright.
-          script: bash scripts/ci.sh; s=$?; [ $s = 0 ] || adb logcat -d > .superpowers/logcat.txt; pkill -9 -f qemu-system; exit $s
+          script: bash scripts/ci.sh; s=$?; [ $s = 0 ] || adb logcat -d > .superpowers/logcat.txt; pkill -9 -f '[q]emu-system'; exit $s
       - if: failure()
         uses: actions/upload-artifact@v4
         with:
