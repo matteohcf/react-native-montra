@@ -1,4 +1,4 @@
-import type { MediaInfo, NormalizedRect, Transform } from '@montra/core';
+import type { MediaInfo, NormalizedRect, Transform } from '@react-native-montra/core';
 
 export type Rect = NormalizedRect;
 export type CropHandle = 'move' | 'tl' | 'tr' | 'bl' | 'br' | 't' | 'b' | 'l' | 'r';

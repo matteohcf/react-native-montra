@@ -9,7 +9,7 @@ test('plugin: loads from an Expo app in the monorepo', () => {
     'node',
     [
       '-e',
-      "const p = require('@montra/core/app.plugin.js'); const c = p({ name: 'a', slug: 'a', _internal: { projectRoot: process.cwd() } }, {}); console.log(Object.keys(c.mods).sort().join(','))",
+      "const p = require('@react-native-montra/core/app.plugin.js'); const c = p({ name: 'a', slug: 'a', _internal: { projectRoot: process.cwd() } }, {}); console.log(Object.keys(c.mods).sort().join(','))",
     ],
     { cwd: new URL('../example-expo', import.meta.url), encoding: 'utf8' },
   );

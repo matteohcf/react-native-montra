@@ -1,5 +1,5 @@
 import { useCallback, useRef, useState, useSyncExternalStore } from 'react';
-import type { MediaPreviewHandle } from '@montra/core';
+import type { MediaPreviewHandle } from '@react-native-montra/core';
 
 // The playback position, kept outside React state so time updates re-render only the components that read it.
 export type PlaybackTime = {

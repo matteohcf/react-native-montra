@@ -1,4 +1,4 @@
-import { isNeutralAdjust } from '@montra/core';
+import { isNeutralAdjust } from '@react-native-montra/core';
 import { filterPresets, presetOf } from '../tools/presets';
 
 describe('filterPresets', () => {

@@ -1,6 +1,12 @@
 import { describe, expect, it } from 'react-native-harness';
 import ReactNativeBlobUtil from 'react-native-blob-util';
-import { cache, createImageProject, exportProject, processImage, thumbnails } from '@montra/core';
+import {
+  cache,
+  createImageProject,
+  exportProject,
+  processImage,
+  thumbnails,
+} from '@react-native-montra/core';
 import { rejectsWith } from './support/assert';
 import { ensureFixture } from './support/fixtures';
 import { nearlyFull, videoProject } from './support/projects';

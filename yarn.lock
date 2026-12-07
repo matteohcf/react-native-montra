@@ -3264,56 +3264,6 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@montra/core@workspace:*, @montra/core@workspace:packages/core":
-  version: 0.0.0-use.local
-  resolution: "@montra/core@workspace:packages/core"
-  dependencies:
-    "@types/jest": "npm:^29.5.14"
-    "@types/react": "npm:19.3.3"
-    jest: "npm:^29.7.0"
-    nitrogen: "npm:0.37.2"
-    react: "npm:19.3.0"
-    react-native: "npm:0.88.1"
-    react-native-nitro-modules: "npm:0.37.2"
-    ts-jest: "npm:^29.4.0"
-    typescript: "npm:^5.9.3"
-  peerDependencies:
-    react: "*"
-    react-native: ">=0.81.0"
-    react-native-nitro-modules: ">=0.37.0"
-  languageName: unknown
-  linkType: soft
-
-"@montra/ui@workspace:*, @montra/ui@workspace:packages/ui":
-  version: 0.0.0-use.local
-  resolution: "@montra/ui@workspace:packages/ui"
-  dependencies:
-    "@montra/core": "workspace:*"
-    "@types/jest": "npm:^29.5.14"
-    "@types/react": "npm:19.3.3"
-    jest: "npm:^29.7.0"
-    react: "npm:19.3.0"
-    react-native: "npm:0.88.1"
-    react-native-gesture-handler: "npm:3.5.1"
-    react-native-nitro-modules: "npm:0.37.2"
-    react-native-reanimated: "npm:4.8.1"
-    react-native-safe-area-context: "npm:5.11.1"
-    react-native-svg: "npm:15.16.2"
-    react-native-worklets: "npm:0.14.1"
-    ts-jest: "npm:^29.4.0"
-    typescript: "npm:^5.9.3"
-  peerDependencies:
-    "@montra/core": ^0.1.0
-    react: "*"
-    react-native: ">=0.81.0"
-    react-native-gesture-handler: ">=3.0.0"
-    react-native-reanimated: ">=4.0.0"
-    react-native-safe-area-context: ">=5.0.0"
-    react-native-svg: ">=15.0.0"
-    react-native-worklets: ">=0.5.0"
-  languageName: unknown
-  linkType: soft
-
 "@nodable/entities@npm:^3.1.0":
   version: 3.1.0
   resolution: "@nodable/entities@npm:3.1.0"
@@ -3980,6 +3930,56 @@ __metadata:
   checksum: 10c0/7a44bfac18c92675d3420bda0b06c90e9380bb2f626db183a9a2560da4d3e62470e78e75f9b8a6e739cfd31c5061f87cee42e060266fa811b827a6d56caacbc0
   languageName: node
   linkType: hard
+
+"@react-native-montra/core@workspace:*, @react-native-montra/core@workspace:packages/core":
+  version: 0.0.0-use.local
+  resolution: "@react-native-montra/core@workspace:packages/core"
+  dependencies:
+    "@types/jest": "npm:^29.5.14"
+    "@types/react": "npm:19.3.3"
+    jest: "npm:^29.7.0"
+    nitrogen: "npm:0.37.2"
+    react: "npm:19.3.0"
+    react-native: "npm:0.88.1"
+    react-native-nitro-modules: "npm:0.37.2"
+    ts-jest: "npm:^29.4.0"
+    typescript: "npm:^5.9.3"
+  peerDependencies:
+    react: "*"
+    react-native: ">=0.81.0"
+    react-native-nitro-modules: ">=0.37.0"
+  languageName: unknown
+  linkType: soft
+
+"@react-native-montra/ui@workspace:*, @react-native-montra/ui@workspace:packages/ui":
+  version: 0.0.0-use.local
+  resolution: "@react-native-montra/ui@workspace:packages/ui"
+  dependencies:
+    "@react-native-montra/core": "workspace:*"
+    "@types/jest": "npm:^29.5.14"
+    "@types/react": "npm:19.3.3"
+    jest: "npm:^29.7.0"
+    react: "npm:19.3.0"
+    react-native: "npm:0.88.1"
+    react-native-gesture-handler: "npm:3.5.1"
+    react-native-nitro-modules: "npm:0.37.2"
+    react-native-reanimated: "npm:4.8.1"
+    react-native-safe-area-context: "npm:5.11.1"
+    react-native-svg: "npm:15.16.2"
+    react-native-worklets: "npm:0.14.1"
+    ts-jest: "npm:^29.4.0"
+    typescript: "npm:^5.9.3"
+  peerDependencies:
+    "@react-native-montra/core": ^0.1.0
+    react: "*"
+    react-native: ">=0.81.0"
+    react-native-gesture-handler: ">=3.0.0"
+    react-native-reanimated: ">=4.0.0"
+    react-native-safe-area-context: ">=5.0.0"
+    react-native-svg: ">=15.0.0"
+    react-native-worklets: ">=0.5.0"
+  languageName: unknown
+  linkType: soft
 
 "@react-native/asset-utils@npm:0.88.1":
   version: 0.88.1
@@ -6785,8 +6785,8 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "example-expo@workspace:example-expo"
   dependencies:
-    "@montra/core": "workspace:*"
-    "@montra/ui": "workspace:*"
+    "@react-native-montra/core": "workspace:*"
+    "@react-native-montra/ui": "workspace:*"
     "@types/react": "npm:^19.2.0"
     expo: "npm:58.1.1"
     expo-asset: "npm:~58.0.21"
@@ -6810,14 +6810,14 @@ __metadata:
     "@babel/core": "npm:^7.25.2"
     "@babel/preset-env": "npm:^7.25.3"
     "@babel/runtime": "npm:^7.25.0"
-    "@montra/core": "workspace:*"
-    "@montra/ui": "workspace:*"
     "@react-native-camera-roll/camera-roll": "npm:7.10.2"
     "@react-native-community/cli": "npm:20.2.0"
     "@react-native-community/cli-platform-android": "npm:20.2.0"
     "@react-native-community/cli-platform-ios": "npm:20.2.0"
     "@react-native-harness/platform-android": "patch:@react-native-harness/platform-android@npm%3A1.7.0#~/.yarn/patches/@react-native-harness-platform-android-npm-1.7.0-64c2056fb4.patch"
     "@react-native-harness/platform-apple": "npm:1.7.0"
+    "@react-native-montra/core": "workspace:*"
+    "@react-native-montra/ui": "workspace:*"
     "@react-native/babel-preset": "npm:0.88.1"
     "@react-native/metro-config": "npm:0.88.1"
     "@react-native/new-app-screen": "npm:0.88.1"

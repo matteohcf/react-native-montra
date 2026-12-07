@@ -10,9 +10,9 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@montra/core": "workspace:*",
-    "@montra/ui": "workspace:*",
     "@react-native-camera-roll/camera-roll": "7.10.2",
+    "@react-native-montra/core": "workspace:*",
+    "@react-native-montra/ui": "workspace:*",
     "@react-native/new-app-screen": "0.88.1",
     "react": "19.3.0",
     "react-native": "0.88.1",

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'react-native-harness';
-import { MontraError, probe, type MontraErrorCode } from '@montra/core';
+import { MontraError, probe, type MontraErrorCode } from '@react-native-montra/core';
 import { ensureFixture, fixturePath, fixtures, fixtureUri, unsupportedHere } from './support/fixtures';
 import { rejectsWith } from './support/assert';
 

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'react-native-harness';
 import { CameraRoll } from '@react-native-camera-roll/camera-roll';
-import { probe } from '@montra/core';
+import { probe } from '@react-native-montra/core';
 import { wait } from './support/wait';
 
 describe('sources', () => {

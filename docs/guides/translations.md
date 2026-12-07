@@ -15,7 +15,7 @@ Edit the pack and open a pull request. Say which platform wording you followed: 
 1. Copy `it.ts` to `<tag>.ts`, using a BCP 47 tag (`ca`, `pt-PT`, `sr-Latn`), and translate every value.
 2. Register it in [locales.ts](../../packages/ui/src/locales.ts).
 3. Add the tag to `TAGS` in [locales.test.ts](../../packages/ui/src/__tests__/locales.test.ts).
-4. Run `yarn workspace @montra/ui test`.
+4. Run `yarn workspace @react-native-montra/ui test`.
 
 ## Rules
 

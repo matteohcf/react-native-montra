@@ -10,7 +10,7 @@ import {
   type MediaSource,
   type MontraError,
   type OutputOptions,
-} from '@montra/core';
+} from '@react-native-montra/core';
 import { SourceGate } from './chrome';
 import { EditorShell, type ChromeSlots } from './EditorShell';
 import { SavingSheet } from './ExportSheet';

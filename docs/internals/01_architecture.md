@@ -4,8 +4,8 @@
 
 ```
 host app
-  └─ @montra/ui (later)      hooks first, components built only on those hooks; Reanimated + Gesture Handler
-       └─ @montra/core (TS)  edit model, validation, geometry, error mapping — the only caller of native
+  └─ @react-native-montra/ui (later)      hooks first, components built only on those hooks; Reanimated + Gesture Handler
+       └─ @react-native-montra/core (TS)  edit model, validation, geometry, error mapping — the only caller of native
             └─ Nitro hybrid objects (Swift / Kotlin)
                  └─ platform media stacks: AVFoundation (iOS), Media3 Transformer + inspector (Android)
 ```

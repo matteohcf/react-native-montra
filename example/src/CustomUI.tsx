@@ -6,7 +6,7 @@ import {
   type ThemeOverrides,
   type ToolButtonSlotProps,
   type TopBarSlotProps,
-} from '@montra/ui';
+} from '@react-native-montra/ui';
 
 // What an app with its own design system passes: its font, a light look, its header and its tool buttons.
 const ink = '#14213D';

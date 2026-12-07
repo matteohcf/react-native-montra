@@ -8,7 +8,7 @@ import {
   type MediaSource,
   type MontraError,
   type OutputOptions,
-} from '@montra/core';
+} from '@react-native-montra/core';
 import { SourceGate } from './chrome';
 import type { CropperProps } from './Cropper';
 import { EditorShell, type ChromeSlots } from './EditorShell';

@@ -150,7 +150,7 @@ A tight `maxFileSize` never just turns the video to blocks: a 60 fps source drop
 - **Otherwise:** it exports H.264 at those limits.
 
 ```ts
-import { compressVideo } from '@montra/core';
+import { compressVideo } from '@react-native-montra/core';
 
 const job = compressVideo(uri, { maxDimension: 1920, videoBitrate: 4_500_000, onProgress: setProgress });
 const { uri: upload, compressed } = await job.promise; // job.cancel() stops it

@@ -10,7 +10,7 @@ import {
   probe,
   type EditProject,
   type Rotation,
-} from '@montra/core';
+} from '@react-native-montra/core';
 import { Platform } from 'react-native';
 import ReactNativeBlobUtil from 'react-native-blob-util';
 import { rejectsWith } from './support/assert';
@@ -25,7 +25,7 @@ import {
 } from './support/quadrants';
 import { crop, exportsDir, list, nearlyFull, tmpDir, trim, videoProject } from './support/projects';
 import { waitFor } from './support/wait';
-import { straightenFit } from '@montra/ui';
+import { straightenFit } from '@react-native-montra/ui';
 
 const run = async (project: EditProject) => {
   const result = await exportProject(project).promise;

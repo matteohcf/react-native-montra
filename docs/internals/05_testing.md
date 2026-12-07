@@ -12,7 +12,7 @@ Three layers, each answering a different question. Runbook (commands, devices, g
 
 ## Why native tests run inside the app
 
-Media behavior depends on the OS frameworks (AVFoundation, MediaCodec, Media3), so a mock proves nothing. React Native Harness runs Jest-style files inside the example app on a simulator/emulator and reports back to the terminal. Tests call the public `@montra/core` API exactly as a host app would.
+Media behavior depends on the OS frameworks (AVFoundation, MediaCodec, Media3), so a mock proves nothing. React Native Harness runs Jest-style files inside the example app on a simulator/emulator and reports back to the terminal. Tests call the public `@react-native-montra/core` API exactly as a host app would.
 
 ## Fixtures
 

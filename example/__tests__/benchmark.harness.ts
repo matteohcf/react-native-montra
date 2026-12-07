@@ -1,6 +1,6 @@
 import { describe, it } from 'react-native-harness';
 import ReactNativeBlobUtil from 'react-native-blob-util';
-import { engine, exportProject, presets, thumbnails } from '@montra/core';
+import { engine, exportProject, presets, thumbnails } from '@react-native-montra/core';
 import { ensureFixture } from './support/fixtures';
 import { crop, nearlyFull, trim, videoProject } from './support/projects';
 

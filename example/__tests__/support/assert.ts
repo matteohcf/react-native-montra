@@ -1,4 +1,4 @@
-import { MontraError, type MontraErrorCode } from '@montra/core';
+import { MontraError, type MontraErrorCode } from '@react-native-montra/core';
 
 export async function rejectsWith(promise: Promise<unknown>, code: MontraErrorCode): Promise<void> {
   try {

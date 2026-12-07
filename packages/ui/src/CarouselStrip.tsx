@@ -9,7 +9,7 @@ import Animated, {
 import { scheduleOnRN } from 'react-native-worklets';
 import { Image, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { Text } from './text';
-import { thumbnails, type MediaInfo } from '@montra/core';
+import { thumbnails, type MediaInfo } from '@react-native-montra/core';
 import { thumbTransform } from './carousel';
 import { type EditorState } from './editor';
 import { IconButton } from './EditorShell';

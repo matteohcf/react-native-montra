@@ -1,5 +1,5 @@
 import type { ComponentType, ReactNode } from 'react';
-import type { MediaInfo } from '@montra/core';
+import type { MediaInfo } from '@react-native-montra/core';
 import type { IconName } from '../icons';
 import type { Editor } from '../useEditor';
 import type { PlaybackTime } from '../usePreviewSync';

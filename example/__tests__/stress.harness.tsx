@@ -15,8 +15,8 @@ import {
   thumbnails,
   type EditProject,
   type MontraError,
-} from '@montra/core';
-import { VideoEditor, type VideoEditorHandle } from '@montra/ui';
+} from '@react-native-montra/core';
+import { VideoEditor, type VideoEditorHandle } from '@react-native-montra/ui';
 import { propsBelow } from './support/fiber';
 import { ensureFixture } from './support/fixtures';
 import { quadrantsOf, SOURCE, transformQuadrants } from './support/quadrants';

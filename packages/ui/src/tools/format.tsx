@@ -1,6 +1,6 @@
 import { Pressable, StyleSheet, View } from 'react-native';
 import { Text } from '../text';
-import { capabilities, resolveImageOutput, type ImageFormat } from '@montra/core';
+import { capabilities, resolveImageOutput, type ImageFormat } from '@react-native-montra/core';
 import { Icon } from '../icons';
 import { useMontraTheme, useStrings } from '../theme';
 import type { EditorTool, ToolProps } from './types';

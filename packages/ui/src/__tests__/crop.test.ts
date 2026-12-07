@@ -1,4 +1,4 @@
-import { computeRenderPlan, type Rotation } from '@montra/core';
+import { computeRenderPlan, type Rotation } from '@react-native-montra/core';
 import {
   dragCrop,
   scaleCrop,

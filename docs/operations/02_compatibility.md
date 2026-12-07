@@ -2,7 +2,7 @@
 
 ## Requirements
 
-| | `@montra/core` | `@montra/ui` |
+| | `@react-native-montra/core` | `@react-native-montra/ui` |
 |---|---|---|
 | React Native | ≥ 0.81, New Architecture only | same |
 | `react-native-nitro-modules` | ≥ 0.37 (generated with nitrogen 0.37.2) | — |
@@ -11,14 +11,14 @@
 | iOS | ≥ 15.1 | same |
 | Android | minSdk 24, compileSdk 36 (Media3 1.11) | same |
 
-`@montra/core` works without any UI library. Apps that use only the engine do not need Reanimated, Worklets or Gesture Handler.
+`@react-native-montra/core` works without any UI library. Apps that use only the engine do not need Reanimated, Worklets or Gesture Handler.
 
 ## Expo
 
 Dev builds only: Expo Go has no Montra native code. Add the config plugin:
 
 ```json
-{ "expo": { "plugins": [["@montra/core", { "photosPermission": "Edit videos from your library" }]] } }
+{ "expo": { "plugins": [["@react-native-montra/core", { "photosPermission": "Edit videos from your library" }]] } }
 ```
 
 The plugin:
@@ -80,5 +80,5 @@ Not run yet: the development machine was below the disk floor when the matrix la
 
 An app on RN 0.81 with Gesture Handler 2 and nitro-modules < 0.37:
 - **Core.** Bump `react-native-nitro-modules` to ≥ 0.37. Nitro's generated code must match the runtime, so an older runtime is not supported.
-- **UI.** Also bump `react-native-gesture-handler` to 3. `@montra/ui` uses the v3 hook API and has no Gesture Handler 2 path. With Gesture Handler 2 installed anyway, the first gesture component throws an error that names this requirement.
+- **UI.** Also bump `react-native-gesture-handler` to 3. `@react-native-montra/ui` uses the v3 hook API and has no Gesture Handler 2 path. With Gesture Handler 2 installed anyway, the first gesture component throws an error that names this requirement.
 - **Reanimated and Worklets.** Keep the pair the app already uses, as long as Reanimated is 4.x.

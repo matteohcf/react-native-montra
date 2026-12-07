@@ -2,7 +2,7 @@ import { useEffect } from 'react';
 import { View } from 'react-native';
 import { describe, expect, it } from 'react-native-harness';
 import { render } from './support/render';
-import { createImageProject, createVideoProject, probe } from '@montra/core';
+import { createImageProject, createVideoProject, probe } from '@react-native-montra/core';
 import {
   Cropper,
   Filmstrip,
@@ -12,7 +12,7 @@ import {
   useEditor,
   useThumbnails,
   type Editor,
-} from '@montra/ui';
+} from '@react-native-montra/ui';
 import { accessibilityAction, press } from './support/fiber';
 import { ensureFixture } from './support/fixtures';
 import { SOURCE, transformQuadrants } from './support/quadrants';

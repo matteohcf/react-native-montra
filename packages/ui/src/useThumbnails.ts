@@ -1,5 +1,10 @@
 import { useEffect, useState } from 'react';
-import { probe, thumbnails as loadThumbnails, type MontraError, type Thumbnail } from '@montra/core';
+import {
+  probe,
+  thumbnails as loadThumbnails,
+  type MontraError,
+  type Thumbnail,
+} from '@react-native-montra/core';
 
 export type ThumbnailsState = {
   // One slot per requested time, filled as thumbnails arrive.

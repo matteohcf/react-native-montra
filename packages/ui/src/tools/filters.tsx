@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Image, Pressable, ScrollView, StyleSheet, View } from 'react-native';
-import { cache, createImageProject, frameAt, processImage, type Adjust } from '@montra/core';
+import { cache, createImageProject, frameAt, processImage, type Adjust } from '@react-native-montra/core';
 import { Text } from '../text';
 import { useMontraTheme, useStrings } from '../theme';
 import { useAdjustedImage } from '../useAdjustedImage';

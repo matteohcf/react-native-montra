@@ -1,5 +1,12 @@
 import { straightenFit } from './straighten';
-import type { Adjust, EditProject, NormalizedRect, OutputOptions, Rotation, Transform } from '@montra/core';
+import type {
+  Adjust,
+  EditProject,
+  NormalizedRect,
+  OutputOptions,
+  Rotation,
+  Transform,
+} from '@react-native-montra/core';
 import { cropForAspect, fitCropToAspect } from './crop';
 import { initialTrim } from './trim';
 

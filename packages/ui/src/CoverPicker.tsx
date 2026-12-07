@@ -11,7 +11,7 @@ import { GestureDetector } from 'react-native-gesture-handler';
 import { usePanGesture } from './gestures';
 import Animated, { useAnimatedStyle, useSharedValue } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
-import { frameAt, type Thumbnail } from '@montra/core';
+import { frameAt, type Thumbnail } from '@react-native-montra/core';
 import { coverWithinTrim } from './editor';
 import { Filmstrip } from './Filmstrip';
 import { useMontraTheme, useStrings } from './theme';

@@ -8,7 +8,7 @@ import {
   resolveImageOutput,
   type EditProject,
   type MediaInfo,
-} from '@montra/core';
+} from '@react-native-montra/core';
 import { Text } from './text';
 import { canBeTransparent, Checkerboard } from './Checkerboard';
 import { ImagePreview } from './Cropper';

@@ -10,7 +10,7 @@ import {
   type MediaInfo,
   type OutputOptions,
   type Thumbnail,
-} from '@montra/core';
+} from '@react-native-montra/core';
 import { coverWithinTrim } from './editor';
 
 export type VideoEditorResult = ExportResult & { cover?: Thumbnail };

@@ -1,5 +1,5 @@
-import { MontraError } from '@montra/core';
-import { applyAffine, createVideoProject, previewLayout } from '@montra/core';
+import { MontraError } from '@react-native-montra/core';
+import { applyAffine, createVideoProject, previewLayout } from '@react-native-montra/core';
 import {
   exportAll,
   moveItem,

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { cache, createImageProject, processImage, type Adjust } from '@montra/core';
+import { cache, createImageProject, processImage, type Adjust } from '@react-native-montra/core';
 import { createAdjustedRenderer } from './adjustedRenderer';
 
 async function render(source: string, adjust: Adjust, maxDimension: number) {

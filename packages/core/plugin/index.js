@@ -1,4 +1,4 @@
-// Expo config plugin: lifts the app's native floors to what @montra/core needs (Media3 needs compileSdk 36).
+// Expo config plugin: lifts the app's native floors to what @react-native-montra/core needs (Media3 needs compileSdk 36).
 const GRADLE_FLOORS = { 'android.compileSdkVersion': 36, 'android.minSdkVersion': 24 };
 const IOS_DEPLOYMENT_TARGET = '15.1';
 
@@ -50,7 +50,7 @@ function withMontra(config, props) {
       modResults: applyPhotosPermission(c.modResults, photosPermission),
     }));
   };
-  return createRunOncePlugin(plugin, '@montra/core')(config, props);
+  return createRunOncePlugin(plugin, '@react-native-montra/core')(config, props);
 }
 
 module.exports = Object.assign(withMontra, {

@@ -1,4 +1,4 @@
-import { MontraError, createVideoProject } from '@montra/core';
+import { MontraError, createVideoProject } from '@react-native-montra/core';
 import { videoInfo } from './fixtures';
 
 const removed: string[] = [];
@@ -19,8 +19,8 @@ let frame: () => Promise<unknown> = async () => ({
   timeMs: 0,
 });
 
-jest.mock('@montra/core', () => {
-  const actual = jest.requireActual('@montra/core');
+jest.mock('@react-native-montra/core', () => {
+  const actual = jest.requireActual('@react-native-montra/core');
   return {
     ...actual,
     exportProject: () => ({

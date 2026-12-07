@@ -12,7 +12,13 @@ import { GestureDetector } from 'react-native-gesture-handler';
 import { usePanGesture, usePinchGesture } from './gestures';
 import Animated, { useAnimatedStyle, useSharedValue, type SharedValue } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
-import { MediaPreview, previewLayout, type Adjust, type EditProject, type MediaInfo } from '@montra/core';
+import {
+  MediaPreview,
+  previewLayout,
+  type Adjust,
+  type EditProject,
+  type MediaInfo,
+} from '@react-native-montra/core';
 import { useAdjustedImage } from './useAdjustedImage';
 import { canBeTransparent, Checkerboard } from './Checkerboard';
 import { CircleOverlay } from './CircleOverlay';

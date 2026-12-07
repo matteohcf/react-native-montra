@@ -10,7 +10,7 @@ import {
   type EditProject,
   type MediaInfo,
   type MediaPreviewHandle,
-} from '@montra/core';
+} from '@react-native-montra/core';
 import { crop, trim, videoProject } from './support/projects';
 import { quadrantsOf, transformQuadrants, type Quadrants } from './support/quadrants';
 import { screenPixels, screenQuadrants, type Measurable } from './support/screen';

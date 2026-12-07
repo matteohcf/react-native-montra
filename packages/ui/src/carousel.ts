@@ -1,4 +1,4 @@
-import { MontraError, previewLayout, type EditProject, type MediaInfo } from '@montra/core';
+import { MontraError, previewLayout, type EditProject, type MediaInfo } from '@react-native-montra/core';
 
 export type CarouselJob<T> = (onProgress: (p: number) => void) => { promise: Promise<T>; cancel(): void };
 

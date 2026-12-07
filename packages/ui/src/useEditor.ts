@@ -1,5 +1,5 @@
 import { useCallback, useMemo, useReducer, useRef } from 'react';
-import type { Adjust, EditProject, NormalizedRect, OutputOptions } from '@montra/core';
+import type { Adjust, EditProject, NormalizedRect, OutputOptions } from '@react-native-montra/core';
 import {
   createEditorState,
   editorReducer,

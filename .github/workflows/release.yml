@@ -34,7 +34,7 @@ jobs:
         run: |
           for p in core ui; do
             v=$(node -p "require('./packages/$p/package.json').version")
-            if npm view "@montra/$p@$v" version >/dev/null 2>&1; then echo "@montra/$p@$v already published"; continue; fi
+            if npm view "@react-native-montra/$p@$v" version >/dev/null 2>&1; then echo "@react-native-montra/$p@$v already published"; continue; fi
             (cd packages/$p && yarn pack -o package.tgz && npm publish package.tgz --access public --provenance)
           done
       - name: GitHub release

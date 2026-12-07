@@ -9,7 +9,7 @@ import {
   type EditProject,
   type ImageFormat,
   type Transform,
-} from '@montra/core';
+} from '@react-native-montra/core';
 import ReactNativeBlobUtil from 'react-native-blob-util';
 import { rejectsWith } from './support/assert';
 import { fixtureUri } from './support/fixtures';
@@ -24,7 +24,7 @@ import {
   quadrantsOfFile,
   transformQuadrants,
 } from './support/quadrants';
-import { straightenFit } from '@montra/ui';
+import { straightenFit } from '@react-native-montra/ui';
 import { crop, exportsDir, imageProject, list, tmpDir } from './support/projects';
 
 const QUADRANTS = 'img_quadrants_1200x800.jpg';

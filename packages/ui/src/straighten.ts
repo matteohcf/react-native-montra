@@ -1,4 +1,4 @@
-import type { NormalizedRect } from '@montra/core';
+import type { NormalizedRect } from '@react-native-montra/core';
 
 // Largest rect with the crop's center and aspect, within the crop, whose corners stay inside the upright image
 // rotated by `degrees` (clockwise, about its center). `imageAspect` is the upright width / height in pixels.

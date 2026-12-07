@@ -1,5 +1,5 @@
 {
-  "name": "@montra/ui",
+  "name": "@react-native-montra/ui",
   "version": "0.1.0",
   "description": "Customizable editor UI for Montra: hooks first (useEditor, useTrim, useCrop), components built on them, drop-in editors.",
   "main": "src/index.ts",
@@ -23,7 +23,7 @@
     "test": "jest"
   },
   "peerDependencies": {
-    "@montra/core": "^0.1.0",
+    "@react-native-montra/core": "^0.1.0",
     "react": "*",
     "react-native": ">=0.81.0",
     "react-native-gesture-handler": ">=3.0.0",
@@ -33,7 +33,7 @@
     "react-native-worklets": ">=0.5.0"
   },
   "devDependencies": {
-    "@montra/core": "workspace:*",
+    "@react-native-montra/core": "workspace:*",
     "@types/jest": "^29.5.14",
     "@types/react": "19.3.3",
     "jest": "^29.7.0",

@@ -6,7 +6,7 @@ import {
   engine,
   type EditProject,
   type NormalizedRect,
-} from '@montra/core';
+} from '@react-native-montra/core';
 import { ensureFixture } from './fixtures';
 
 const fs = ReactNativeBlobUtil.fs;

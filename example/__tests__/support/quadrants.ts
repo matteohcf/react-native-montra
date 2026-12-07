@@ -1,6 +1,6 @@
 import ReactNativeBlobUtil from 'react-native-blob-util';
 import { decode } from 'jpeg-js';
-import { frameAt, type Rotation } from '@montra/core';
+import { frameAt, type Rotation } from '@react-native-montra/core';
 
 // Hermes provides atob; React Native's type definitions do not declare it.
 declare function atob(data: string): string;

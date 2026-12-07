@@ -9,7 +9,7 @@ import {
   probe,
   thumbnails,
   type EditProject,
-} from '@montra/core';
+} from '@react-native-montra/core';
 import { ensureFixture, fixtures, unsupportedHere } from './support/fixtures';
 import { nearlyFull, trim, videoProject } from './support/projects';
 import { pixelsOfFile } from './support/quadrants';

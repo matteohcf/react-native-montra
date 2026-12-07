@@ -2,7 +2,13 @@ import { useEffect, useState, type ReactNode } from 'react';
 import { ActivityIndicator, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 import { Text } from './text';
 import { useInsets } from './insets';
-import { fromNative, probe, type MediaInfo, type MediaSource, type MontraError } from '@montra/core';
+import {
+  fromNative,
+  probe,
+  type MediaInfo,
+  type MediaSource,
+  type MontraError,
+} from '@react-native-montra/core';
 import { IconButton } from './EditorShell';
 import { useMontraTheme, useStrings } from './theme';
 

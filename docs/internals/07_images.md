@@ -12,7 +12,7 @@
 ## Straighten
 
 `transform.straighten` (photos and videos, −45..45°, clockwise) levels a tilted horizon. It is applied first, about the upright image's center, and the crop is taken from the rotated image. Order: straighten → crop → rotation → flips → scale.
-- The crop must stay inside the rotated content, or the corners would be empty. The editor keeps it there (`straightenFit` in `@montra/ui`: the largest rect with the crop's center and aspect whose corners are inside). `processImage` does not check it.
+- The crop must stay inside the rotated content, or the corners would be empty. The editor keeps it there (`straightenFit` in `@react-native-montra/ui`: the largest rect with the crop's center and aspect whose corners are inside). `processImage` does not check it.
 - **iOS:** `Framing.apply` rotates the decoded image about its center, in the source's coordinates, before cropping. Video passes 0.
 - **Android:** the decoded region is the bounding box of the crop's corners rotated back about the center. One `Matrix` maps region → upright → straighten → crop → rotation → flips → scale. At 0° it is today's mapping.
 - **Video:** iOS passes `straighten` to the same `Framing.apply` in the transcoder's composition. Android replaces Media3's `Crop` with one `MatrixTransformation` (rotate about the center in pixels, then crop) when the angle is not 0. The previews need nothing new: `previewLayout` folds the rotation into its affine. A straightened clip never passes through.
@@ -22,7 +22,7 @@
 ## Adjust
 
 `clip.adjust` sets `brightness`, `contrast`, `saturation` and `warmth`, each in −1..1, on photos and videos. 0 or absent is neutral, and a neutral adjust keeps video passthrough.
-- **One matrix.** `adjustMatrix(adjust)` in `@montra/core` composes the four into one row-major 4×5 color matrix on sRGB-encoded values, with offsets in 0..1. It returns `[]` when neutral. Every path applies that same matrix, so previews and outputs agree on both platforms. Alpha is never touched.
+- **One matrix.** `adjustMatrix(adjust)` in `@react-native-montra/core` composes the four into one row-major 4×5 color matrix on sRGB-encoded values, with offsets in 0..1. It returns `[]` when neutral. Every path applies that same matrix, so previews and outputs agree on both platforms. Alpha is never touched.
   - brightness: offset `0.25·b`.
   - contrast: scale `1 + c` about 0.5.
   - saturation: Rec. 709 luma-preserving.

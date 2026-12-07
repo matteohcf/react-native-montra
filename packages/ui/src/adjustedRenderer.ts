@@ -1,4 +1,4 @@
-import { isNeutralAdjust, type Adjust } from '@montra/core';
+import { isNeutralAdjust, type Adjust } from '@react-native-montra/core';
 import { latestOnly } from './latest';
 
 type Options = {

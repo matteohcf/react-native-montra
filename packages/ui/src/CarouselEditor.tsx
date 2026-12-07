@@ -20,7 +20,7 @@ import {
   type ImageResult,
   type MediaSource,
   type OutputOptions,
-} from '@montra/core';
+} from '@react-native-montra/core';
 import { exportAll, moveItem, removeItem, restoreIndex, restoreItem, type CarouselJob } from './carousel';
 import { createEditorState, type EditorState } from './editor';
 import { StatusScreen } from './chrome';

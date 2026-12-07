@@ -12,7 +12,7 @@ import {
   processImage,
   thumbnails,
   type EditProject,
-} from '@montra/core';
+} from '@react-native-montra/core';
 import {
   CarouselEditor,
   ImageEditor,
@@ -23,8 +23,8 @@ import {
   type ImageEditorHandle,
   type VideoEditorHandle,
   type VideoEditorResult,
-} from '@montra/ui';
-import type { ImageResult } from '@montra/core';
+} from '@react-native-montra/ui';
+import type { ImageResult } from '@react-native-montra/core';
 import { press } from './support/fiber';
 import { ensureFixture } from './support/fixtures';
 import { imageProject, videoProject, trim } from './support/projects';

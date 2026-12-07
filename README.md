@@ -6,8 +6,8 @@
 Trim, crop, rotate, straighten, speed, filters, compress and export, with a complete editor UI on top. Runs on the phone's own encoders (AVFoundation on iOS, Media3 on Android), with no FFmpeg.
 
 [![CI](https://github.com/matteohcf/react-native-montra/actions/workflows/ci.yml/badge.svg)](https://github.com/matteohcf/react-native-montra/actions/workflows/ci.yml)
-[![npm](https://img.shields.io/npm/v/@montra/core.svg?label=%40montra%2Fcore)](https://www.npmjs.com/package/@montra/core)
-[![npm](https://img.shields.io/npm/v/@montra/ui.svg?label=%40montra%2Fui)](https://www.npmjs.com/package/@montra/ui)
+[![npm](https://img.shields.io/npm/v/@react-native-montra/core.svg?label=%40react-native-montra%2Fcore)](https://www.npmjs.com/package/@react-native-montra/core)
+[![npm](https://img.shields.io/npm/v/@react-native-montra/ui.svg?label=%40react-native-montra%2Fui)](https://www.npmjs.com/package/@react-native-montra/ui)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 ![Platforms](https://img.shields.io/badge/platforms-iOS%20%7C%20Android-lightgrey.svg)
 ![New Architecture](https://img.shields.io/badge/New%20Architecture-only-purple.svg)
@@ -22,7 +22,7 @@ Trim, crop, rotate, straighten, speed, filters, compress and export, with a comp
 - **Native encoders, no FFmpeg.** No bundled codec binaries, no LGPL/GPL questions. Hardware encoding on devices, HDR kept or tone-mapped, and no re-encode at all when only the length changes.
 - **Upload-ready output.** Give it a file size limit and it fits: bitrate first, then 30 fps, then a smaller frame. `compressVideo` leaves files that are already small alone.
 - **Yours to restyle.** Theme tokens, a light preset, your font, your own top bar and tool buttons, your own tools as plugins, 29 languages with right-to-left support.
-- **Headless when you want it.** `@montra/core` runs without any UI library: a serializable edit project in, a file out.
+- **Headless when you want it.** `@react-native-montra/core` runs without any UI library: a serializable edit project in, a file out.
 - **Free.** MIT, no watermark, no per-user pricing.
 
 ## Features
@@ -45,22 +45,22 @@ Trim, crop, rotate, straighten, speed, filters, compress and export, with a comp
 ## Install
 
 ```sh
-yarn add @montra/core @montra/ui react-native-nitro-modules \
+yarn add @react-native-montra/core @react-native-montra/ui react-native-nitro-modules \
   react-native-reanimated react-native-worklets react-native-gesture-handler \
   react-native-safe-area-context react-native-svg
 cd ios && pod install
 ```
 
-React Native ≥ 0.81 with the New Architecture, iOS ≥ 15.1, Android minSdk 24. Engine only? `@montra/core` and `react-native-nitro-modules` are enough.
+React Native ≥ 0.81 with the New Architecture, iOS ≥ 15.1, Android minSdk 24. Engine only? `@react-native-montra/core` and `react-native-nitro-modules` are enough.
 
-**Expo:** dev builds (not Expo Go). Add `"plugins": ["@montra/core"]` to `app.json`. Details: [compatibility](docs/operations/02_compatibility.md).
+**Expo:** dev builds (not Expo Go). Add `"plugins": ["@react-native-montra/core"]` to `app.json`. Details: [compatibility](docs/operations/02_compatibility.md).
 
 ## Quick start
 
 A post video: 30 s at most, three crop shapes, ready for upload.
 
 ```tsx
-import { VideoEditor } from '@montra/ui';
+import { VideoEditor } from '@react-native-montra/ui';
 
 <VideoEditor
   source={uri}
@@ -75,7 +75,7 @@ import { VideoEditor } from '@montra/ui';
 A round profile photo:
 
 ```tsx
-import { ImageCropper } from '@montra/ui';
+import { ImageCropper } from '@react-native-montra/ui';
 
 <ImageCropper source={uri} shape="circle" output={{ maxDimension: 1024 }} onDone={({ uri }) => uploadAvatar(uri)} />
 ```
@@ -83,7 +83,7 @@ import { ImageCropper } from '@montra/ui';
 No UI at all:
 
 ```ts
-import { compressVideo, createVideoProject, exportProject, probe } from '@montra/core';
+import { compressVideo, createVideoProject, exportProject, probe } from '@react-native-montra/core';
 
 const { uri: upload } = await compressVideo(uri, { maxDimension: 1920 }).promise;
 
@@ -101,7 +101,7 @@ More flows (club logo with transparency, banner, document photo, story, carousel
 <img src="docs/assets/custom/ios-custom.png" width="200" alt="Light theme with a custom header"> <img src="docs/assets/i18n/ios-ar.png" width="200" alt="Arabic, right to left"> <img src="docs/assets/i18n/ios-ja.png" width="200" alt="Japanese"> <img src="docs/assets/ui/android-video.png" width="200" alt="Android">
 
 ```tsx
-import { VideoEditor, lightTheme, videoTools } from '@montra/ui';
+import { VideoEditor, lightTheme, videoTools } from '@react-native-montra/ui';
 
 <VideoEditor
   source={uri}

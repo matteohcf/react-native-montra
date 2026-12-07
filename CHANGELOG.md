@@ -4,7 +4,7 @@
 
 First public release.
 
-### @montra/core
+### @react-native-montra/core
 - Probe, thumbnails, frame grab, cache, capabilities.
 - Video export from a serializable edit project:
   - trim, crop, rotate, flip, straighten, speed 0.25× to 4×;
@@ -18,7 +18,7 @@ First public release.
 - Expo config plugin.
 - Tested against what phones record: HDR portrait, slow motion, PCM / ALAC / AMR / Opus / AC-3 audio, MPEG-4 Part 2, WebM on Android. Files a platform cannot decode are rejected with `UNSUPPORTED_FORMAT`.
 
-### @montra/ui
+### @react-native-montra/ui
 - `VideoEditor`, `ImageEditor`, `ImageCropper` (rectangle or circle) and `CarouselEditor` (reorder, remove with undo).
 - Tools:
   - Trim, Crop, Rotate and Straighten;

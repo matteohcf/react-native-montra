@@ -1,4 +1,4 @@
-// Pure logic only: native modules and React Native are stubbed, so @montra/core's model functions load in Node.
+// Pure logic only: native modules and React Native are stubbed, so @react-native-montra/core's model functions load in Node.
 module.exports = {
   testEnvironment: 'node',
   testMatch: ['<rootDir>/src/**/__tests__/**/*.test.ts'],

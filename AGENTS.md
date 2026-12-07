@@ -1,6 +1,6 @@
 # Montra
 
-Montra is a React Native library for editing video and photos before they are published, the way social apps do it: trim, crop, rotate, flip, cover frame, mute, compress. It is a headless engine (`@montra/core`) on the platforms' own media stacks (AVFoundation on iOS, Media3 on Android) through Nitro Modules, plus fully replaceable UI building blocks (`@montra/ui`, later).
+Montra is a React Native library for editing video and photos before they are published, the way social apps do it: trim, crop, rotate, flip, cover frame, mute, compress. It is a headless engine (`@react-native-montra/core`) on the platforms' own media stacks (AVFoundation on iOS, Media3 on Android) through Nitro Modules, plus fully replaceable UI building blocks (`@react-native-montra/ui`, later).
 
 The repo is private for now and will be released as MIT open source. Most of the code is written by agents, so this file and `docs/` are how decisions survive between sessions. Read them before changing code.
 
@@ -82,7 +82,7 @@ Most code changes need no doc change. Agents can read the code.
 
 ## Where code lives
 
-- `packages/core` — `@montra/core`: Nitro specs (`src/specs`), TS API and edit model (`src/`), Swift (`ios/`), Kotlin (`android/src/main/java/com/margelo/nitro/montra/`), generated bindings (`nitrogen/generated`, never edit by hand).
+- `packages/core` — `@react-native-montra/core`: Nitro specs (`src/specs`), TS API and edit model (`src/`), Swift (`ios/`), Kotlin (`android/src/main/java/com/margelo/nitro/montra/`), generated bindings (`nitrogen/generated`, never edit by hand).
 - `example/` — RN app used for manual checks and as the host for harness tests.
 - `scripts/` — local CI and fixture tooling. `fixtures/` — media test set (generated files are gitignored).
 

@@ -11,7 +11,7 @@ import {
 import { describe, expect, it } from 'react-native-harness';
 import { render } from './support/render';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
-import { cache, createVideoProject, exportProject, probe, type ImageResult } from '@montra/core';
+import { cache, createVideoProject, exportProject, probe, type ImageResult } from '@react-native-montra/core';
 import { Pressable, Text } from 'react-native';
 import {
   CarouselEditor,
@@ -32,7 +32,7 @@ import {
   MontraThemeProvider,
   type TopBarSlotProps,
   type ToolButtonSlotProps,
-} from '@montra/ui';
+} from '@react-native-montra/ui';
 import { accessibilityAction, hostPropsBelow, press, propsBelow, viewBelow } from './support/fiber';
 import { ensureFixture } from './support/fixtures';
 import { measure, type Measurable } from './support/screen';

@@ -1,6 +1,6 @@
 import { useEffect, type ReactNode } from 'react';
 import { Image, PixelRatio, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
-import type { Thumbnail } from '@montra/core';
+import type { Thumbnail } from '@react-native-montra/core';
 import { useMontraTheme } from './theme';
 import { useThumbnails } from './useThumbnails';
 

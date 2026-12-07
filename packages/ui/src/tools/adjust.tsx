@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { Text } from '../text';
-import type { Adjust } from '@montra/core';
+import type { Adjust } from '@react-native-montra/core';
 import { RulerDial } from '../RulerDial';
 import { useMontraTheme, useStrings } from '../theme';
 import type { EditorTool, ToolProps } from './types';

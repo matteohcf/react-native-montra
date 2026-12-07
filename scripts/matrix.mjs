@@ -1,5 +1,5 @@
 // Compatibility matrix: for each entry, creates a throwaway app outside the repo, installs the packed
-// @montra packages, builds it for the iOS simulator and the Android emulator, waits for the
+// @react-native-montra packages, builds it for the iOS simulator and the Android emulator, waits for the
 // MONTRA_SMOKE line, and deletes the app. Results go to docs/operations/02_compatibility.md.
 // Usage: node scripts/matrix.mjs [--only <id>] [--platform ios|android]
 import { execFileSync, execSync, spawn } from 'node:child_process';
@@ -112,7 +112,8 @@ function pack(out) {
       pkg,
       info.files.map((f) => f.path),
     );
-    if (problems.length) throw new Error(`pack: contents of @montra/${pkg}: ${problems.join(', ')}`);
+    if (problems.length)
+      throw new Error(`pack: contents of @react-native-montra/${pkg}: ${problems.join(', ')}`);
     tarballs[pkg] = join(out, info.filename);
   }
   return tarballs;
@@ -121,7 +122,7 @@ function pack(out) {
 const APP_RN = (ui) => `import { useEffect, useState } from 'react';
 import { Platform, Text, View } from 'react-native';
 import ReactNativeBlobUtil from 'react-native-blob-util';
-${ui ? "import { GestureHandlerRootView } from 'react-native-gesture-handler';\nimport { VideoEditor } from '@montra/ui';\n" : ''}import { runSmoke } from './smoke';
+${ui ? "import { GestureHandlerRootView } from 'react-native-gesture-handler';\nimport { VideoEditor } from '@react-native-montra/ui';\n" : ''}import { runSmoke } from './smoke';
 
 const HOST = Platform.OS === 'android' ? 'http://10.0.2.2:8099' : 'http://localhost:8099';
 
@@ -156,8 +157,8 @@ export default function App() {
 function createApp(entry, dir, tarballs) {
   const app = join(dir, 'MatrixApp');
   const tars = [
-    `@montra/core@file:${tarballs.core}`,
-    ...(entry.ui ? [`@montra/ui@file:${tarballs.ui}`] : []),
+    `@react-native-montra/core@file:${tarballs.core}`,
+    ...(entry.ui ? [`@react-native-montra/ui@file:${tarballs.ui}`] : []),
   ];
   if (entry.kind === 'rn') {
     sh(
@@ -186,7 +187,7 @@ function createApp(entry, dir, tarballs) {
     for (const f of ['App.tsx', 'assets.d.ts', 'assets/clip.mp4', 'assets/photo.jpg'])
       cpSync(join(REPO, 'example-expo', f), join(app, f));
     const config = JSON.parse(readFileSync(join(app, 'app.json'), 'utf8'));
-    config.expo.plugins = [...(config.expo.plugins ?? []), '@montra/core'];
+    config.expo.plugins = [...(config.expo.plugins ?? []), '@react-native-montra/core'];
     config.expo.ios = { ...config.expo.ios, bundleIdentifier: 'com.montra.matrix' };
     config.expo.android = { ...config.expo.android, package: 'com.montra.matrix' };
     writeFileSync(join(app, 'app.json'), JSON.stringify(config, null, 2));

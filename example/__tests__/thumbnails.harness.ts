@@ -1,6 +1,6 @@
 import { beforeAll, describe, expect, it } from 'react-native-harness';
 import ReactNativeBlobUtil from 'react-native-blob-util';
-import { engine, frameAt, probe, thumbnails, type Thumbnail } from '@montra/core';
+import { engine, frameAt, probe, thumbnails, type Thumbnail } from '@react-native-montra/core';
 import { ensureFixture } from './support/fixtures';
 import { rejectsWith } from './support/assert';
 

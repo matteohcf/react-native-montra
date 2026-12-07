@@ -8,7 +8,7 @@ import {
   probe,
   thumbnails,
   type OutputOptions,
-} from '@montra/core';
+} from '@react-native-montra/core';
 import { ensureFixture } from './support/fixtures';
 import { nearlyFull, trim, videoProject } from './support/projects';
 

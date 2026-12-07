@@ -1,4 +1,4 @@
-import { createImageProject, createVideoProject, type MediaInfo } from '@montra/core';
+import { createImageProject, createVideoProject, type MediaInfo } from '@react-native-montra/core';
 
 export const videoInfo: MediaInfo = {
   uri: 'file:///v.mp4',

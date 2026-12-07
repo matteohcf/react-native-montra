@@ -1,6 +1,6 @@
 import { Platform } from 'react-native';
 import { describe, expect, it } from 'react-native-harness';
-import { createImageProject, createVideoProject, exportProject, probe } from '@montra/core';
+import { createImageProject, createVideoProject, exportProject, probe } from '@react-native-montra/core';
 import { ensureFixture } from './support/fixtures';
 import { crop, exportsDir, list, tmpDir, trim, videoProject } from './support/projects';
 import { rejectsWith } from './support/assert';

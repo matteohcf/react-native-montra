@@ -6,7 +6,7 @@ import {
   probe,
   processImage,
   thumbnails,
-} from '@montra/core';
+} from '@react-native-montra/core';
 
 // Exercises every native entry point once. Returns the line the smoke scripts look for in the device log.
 export async function runSmoke(videoUri: string, imageUri: string): Promise<string> {

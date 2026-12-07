@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'react-native-harness';
-import { compressVideo, probe } from '@montra/core';
+import { compressVideo, probe } from '@react-native-montra/core';
 import { ensureFixture } from './support/fixtures';
 import { rejectsWith } from './support/assert';
 

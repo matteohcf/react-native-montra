@@ -1,4 +1,4 @@
-import { validateProject } from '@montra/core';
+import { validateProject } from '@react-native-montra/core';
 import {
   aspectAfterRotation,
   coverWithinTrim,

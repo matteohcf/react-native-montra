@@ -12,7 +12,7 @@ import { Text } from './text';
 import Animated, { FadeIn, FadeInDown } from 'react-native-reanimated';
 import { useBackHandler } from './useBackHandler';
 import { useInsets } from './insets';
-import { type EditProject, type MediaInfo } from '@montra/core';
+import { type EditProject, type MediaInfo } from '@react-native-montra/core';
 import { Icon, type IconName } from './icons';
 import { useHaptics, useMontraTheme, useStrings } from './theme';
 import type { EditorTool, PlayerControls, ToolProps } from './tools/types';

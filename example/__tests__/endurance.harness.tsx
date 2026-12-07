@@ -1,7 +1,14 @@
 import { View } from 'react-native';
 import { describe, expect, it } from 'react-native-harness';
 import { render } from './support/render';
-import { exportProject, frameAt, MediaPreview, probe, thumbnails, type EditProject } from '@montra/core';
+import {
+  exportProject,
+  frameAt,
+  MediaPreview,
+  probe,
+  thumbnails,
+  type EditProject,
+} from '@react-native-montra/core';
 import { ensureFixture } from './support/fixtures';
 import { videoProject } from './support/projects';
 import { waitFor } from './support/wait';

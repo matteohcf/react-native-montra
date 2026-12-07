@@ -1,6 +1,6 @@
 import { useRef } from 'react';
 import type { StyleProp, ViewStyle } from 'react-native';
-import type { NormalizedRect } from '@montra/core';
+import type { NormalizedRect } from '@react-native-montra/core';
 import { RulerDial } from './RulerDial';
 import { useStrings } from './theme';
 import type { Editor } from './useEditor';

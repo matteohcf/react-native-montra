@@ -6,7 +6,7 @@ type PanHook = typeof GestureHandler.usePanGesture;
 export function requireGestureHandler3(module: { usePanGesture?: unknown }): PanHook {
   if (typeof module.usePanGesture !== 'function')
     throw new Error(
-      '@montra/ui needs react-native-gesture-handler >= 3 (hook API). See docs/operations/02_compatibility.md in the Montra repo.',
+      '@react-native-montra/ui needs react-native-gesture-handler >= 3 (hook API). See docs/operations/02_compatibility.md in the Montra repo.',
     );
   return module.usePanGesture as PanHook;
 }

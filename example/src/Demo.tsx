@@ -1,6 +1,6 @@
 import { useEffect, useState, type ReactElement } from 'react';
 import { Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
-import type { ImageResult } from '@montra/core';
+import type { ImageResult } from '@react-native-montra/core';
 import {
   CarouselEditor,
   ImageCropper,
@@ -10,7 +10,7 @@ import {
   VideoEditor,
   type CarouselItemResult,
   type VideoEditorResult,
-} from '@montra/ui';
+} from '@react-native-montra/ui';
 import { customSlots, customTheme } from './CustomUI';
 import { ensureFixture } from './fixtures';
 

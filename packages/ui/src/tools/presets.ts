@@ -1,4 +1,4 @@
-import type { Adjust } from '@montra/core';
+import type { Adjust } from '@react-native-montra/core';
 
 export type FilterId = 'original' | 'vivid' | 'mono' | 'warm' | 'cool' | 'fade' | 'drama';
 

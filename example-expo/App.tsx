@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
-import { VideoEditor } from '@montra/ui';
+import { VideoEditor } from '@react-native-montra/ui';
 import clip from './assets/clip.mp4';
 import photo from './assets/photo.jpg';
 import { runSmoke } from './smoke';

@@ -2169,7 +2169,7 @@ DEPENDENCIES:
   - fmt (from `build/rndeps-facades/fmt`)
   - glog (from `build/rndeps-facades/glog`)
   - hermes-engine (from `../node_modules/react-native/sdks/hermes-engine/hermes-engine.podspec`)
-  - "MontraCore (from `../node_modules/@montra/core`)"
+  - "MontraCore (from `../node_modules/@react-native-montra/core`)"
   - NitroModules (from `../node_modules/react-native-nitro-modules`)
   - RCT-Folly (from `build/rndeps-facades/RCT-Folly`)
   - RCTDeprecation (from `build/rncore-facades/RCTDeprecation`)
@@ -2276,7 +2276,7 @@ EXTERNAL SOURCES:
     :podspec: "../node_modules/react-native/sdks/hermes-engine/hermes-engine.podspec"
     :tag: hermes-v260318099.0.5
   MontraCore:
-    :path: "../node_modules/@montra/core"
+    :path: "../node_modules/@react-native-montra/core"
   NitroModules:
     :path: "../node_modules/react-native-nitro-modules"
   RCT-Folly:

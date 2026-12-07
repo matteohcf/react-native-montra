@@ -7,6 +7,11 @@
     "newArchEnabled": true,
     "ios": { "bundleIdentifier": "com.montra.expo" },
     "android": { "package": "com.montra.expo" },
-    "plugins": [["@montra/core", { "photosPermission": "Montra edits videos and photos from your library." }]]
+    "plugins": [
+      [
+        "@react-native-montra/core",
+        { "photosPermission": "Montra edits videos and photos from your library." }
+      ]
+    ]
   }
 }
