@@ -5,9 +5,6 @@ inputs:
   platform:
     description: ios or android
     required: true
-  arch:
-    description: Android ABIs, comma-separated
-    default: x86,x86_64
 
 runs:
   using: composite
@@ -37,7 +34,7 @@ runs:
         path: ${{ inputs.platform == 'ios' && 'example/ios/build/Build/Products/Debug-iphonesimulator/MontraExample.app' || 'example/android/app/build/outputs/apk/debug/app-debug.apk' }}
         # Each platform's build depends only on its own native code and the shared Nitro bindings. iOS pins its native
         # dependencies in Podfile.lock; Android's come from yarn.lock.
-        key: app-${{ inputs.platform }}-${{ inputs.arch }}-${{ runner.os }}-${{ hashFiles('packages/core/nitrogen/**', 'packages/core/nitro.json', 'example/app.json') }}-${{ inputs.platform == 'ios' && hashFiles('packages/core/ios/**', 'packages/core/*.podspec', 'example/ios/Podfile*', 'example/ios/MontraExample/**', 'example/ios/MontraExample.xcodeproj/**') || hashFiles('yarn.lock', 'packages/core/android/src/**', 'packages/core/android/*.gradle', 'packages/core/android/*.properties', 'example/android/*.gradle', 'example/android/*.properties', 'example/android/app/src/**', 'example/android/app/*.gradle') }}
+        key: app-${{ inputs.platform }}-${{ runner.os }}-${{ hashFiles('packages/core/nitrogen/**', 'packages/core/nitro.json', 'example/app.json') }}-${{ inputs.platform == 'ios' && hashFiles('packages/core/ios/**', 'packages/core/*.podspec', 'example/ios/Podfile*', 'example/ios/MontraExample/**', 'example/ios/MontraExample.xcodeproj/**') || hashFiles('yarn.lock', 'packages/core/android/src/**', 'packages/core/android/*.gradle', 'packages/core/android/*.properties', 'example/android/*.gradle', 'example/android/*.properties', 'example/android/app/src/**', 'example/android/app/*.gradle') }}
 
     - if: steps.app.outputs.cache-hit != 'true' && inputs.platform == 'android'
       uses: actions/setup-java@v4
@@ -79,7 +76,8 @@ runs:
       shell: bash
       env:
         BUILD_ONLY: '1'
-        ANDROID_ARCH: ${{ inputs.arch }}
+        # Both emulator ABIs: x86 for API 24, whose x86_64 image does not boot on hosted runners, and x86_64.
+        ANDROID_ARCH: x86,x86_64
     # Saved right away, so a failing test run still leaves the build for the next one.
     - if: steps.app.outputs.cache-hit != 'true'
       uses: actions/cache/save@v4
