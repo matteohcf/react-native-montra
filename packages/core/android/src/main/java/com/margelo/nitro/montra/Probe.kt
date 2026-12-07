@@ -27,10 +27,14 @@ object Probe {
       val hasAudio = (0 until extractor.trackCount).any { mimeOf(extractor, it).startsWith("audio/") }
       val format = extractor.getTrackFormat(videoIndex)
 
-      val durationUs = retriever.extractMetadata(MediaMetadataRetriever.METADATA_KEY_DURATION)?.toLongOrNull()
+      val containerUs = retriever.extractMetadata(MediaMetadataRetriever.METADATA_KEY_DURATION)?.toLongOrNull()
         ?.times(1000) ?: format.longOrNull(MediaFormat.KEY_DURATION) ?: 0L
       // The video track can end before the container (longer audio); check the video's own end.
-      ensureSamplesReadable(extractor, videoIndex, format, format.longOrNull(MediaFormat.KEY_DURATION) ?: durationUs)
+      val (prerollUs, videoEndUs) =
+        ensureSamplesReadable(extractor, videoIndex, format, format.longOrNull(MediaFormat.KEY_DURATION) ?: containerUs)
+      // Some retrievers (API 35) count the hidden preroll in the duration too: drop it when the frames end before.
+      val durationUs =
+        if (prerollUs > 0 && containerUs - prerollUs >= videoEndUs - 100_000L) containerUs - prerollUs else containerUs
 
       val width = format.getInteger(MediaFormat.KEY_WIDTH)
       val height = format.getInteger(MediaFormat.KEY_HEIGHT)
@@ -66,7 +70,13 @@ object Probe {
 
   // A file whose index is intact but whose media data is cut off (a partial download) opens fine.
   // Reading the compressed samples from the last keyframe to the end, without decoding, catches it cheaply.
-  private fun ensureSamplesReadable(extractor: MediaExtractor, track: Int, format: MediaFormat, durationUs: Long) {
+  // Returns the preroll an edit list hides (0 when the extractor shows none) and where the last frame ends.
+  private fun ensureSamplesReadable(
+    extractor: MediaExtractor,
+    track: Int,
+    format: MediaFormat,
+    durationUs: Long,
+  ): Pair<Long, Long> {
     extractor.selectTrack(track)
     // An edit list that hides a preroll (Media3's passthrough trim) gives its samples negative times on API <= 35,
     // while the track duration still counts them.
@@ -96,6 +106,7 @@ object Probe {
         "media data is truncated or corrupt (last sample at ${lastSampleUs / 1000} ms of ${durationUs / 1000} ms)",
       )
     }
+    return Pair(-firstSampleUs, lastSampleUs + frameUs)
   }
 
   // Keyframes of 4K/8K camera video exceed any small fixed buffer; below API 28 the extractor cannot report

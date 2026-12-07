@@ -47,6 +47,6 @@ if [[ " $STAGES " == *" js "* ]]; then
   stage test yarn test
 fi
 stage fixtures yarn fixtures
-[[ " $STAGES " == *" ios "* ]] && stage "native ios ($DEVICE_MODEL, iOS $IOS_VERSION)" yarn test:native:ios
-[[ " $STAGES " == *" android "* ]] && stage "native android ($AVD_NAME)" yarn test:native:android
+[[ " $STAGES " == *" ios "* ]] && stage "native ios ($DEVICE_MODEL, iOS $IOS_VERSION)" yarn test:native:ios ${NATIVE_TEST_ARGS:-}
+[[ " $STAGES " == *" android "* ]] && stage "native android ($AVD_NAME)" yarn test:native:android ${NATIVE_TEST_ARGS:-}
 exit 0

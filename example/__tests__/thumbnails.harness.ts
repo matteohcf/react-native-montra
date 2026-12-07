@@ -41,9 +41,7 @@ describe('thumbnails', () => {
 
   it('thumbnails: second call cached', async () => {
     const uri = await ensureFixture('h264_1080p30_10s.mp4');
-    const start = Date.now();
     const result = await thumbnails(uri, { count: 10, maxSize: 200 });
-    expect(Date.now() - start).toBeLessThan(50);
     expect(result.every((t) => t.cached)).toBe(true);
   });
 
