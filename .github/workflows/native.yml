@@ -103,8 +103,9 @@ jobs:
           emulator-boot-timeout: 900
           force-avd-creation: false
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot-save -noaudio -no-boot-anim
-          # The emulator sometimes hangs on shutdown after the tests (seen on API 29), so it is killed outright.
-          script: bash scripts/ci.sh; s=$?; pkill -9 -f qemu-system; exit $s
+          # On failure the logcat goes to the artifacts. The emulator sometimes hangs on shutdown after the tests (seen on
+          # API 29), so it is killed outright.
+          script: bash scripts/ci.sh; s=$?; [ $s = 0 ] || adb logcat -d > .superpowers/logcat.txt; pkill -9 -f qemu-system; exit $s
       - if: failure()
         uses: actions/upload-artifact@v4
         with:
@@ -113,6 +114,7 @@ jobs:
             example/.harness/logs
             .superpowers/screens
             .superpowers/*.log
+            .superpowers/logcat.txt
           if-no-files-found: ignore
           include-hidden-files: true
 
