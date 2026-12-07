@@ -5,6 +5,8 @@ on:
     branches: [main]
   pull_request:
   workflow_dispatch:
+  schedule:
+    - cron: '0 3 * * 1'
 
 concurrency:
   group: ci-${{ github.ref }}
@@ -28,7 +30,9 @@ jobs:
   android:
     name: Native tests (Android emulator)
     # Native jobs need free public-repo minutes.
-    if: ${{ !github.event.repository.private }}
+    # Hosted emulators and simulators are slow enough to flake; the full native suite gates releases through the
+    # local `yarn ci`. Here it runs weekly and on demand.
+    if: ${{ github.event_name == 'workflow_dispatch' || github.event_name == 'schedule' }}
     needs: js
     runs-on: ubuntu-latest
     timeout-minutes: 75
@@ -73,7 +77,9 @@ jobs:
 
   ios:
     name: Native tests (iOS simulator)
-    if: ${{ !github.event.repository.private }}
+    # Hosted emulators and simulators are slow enough to flake; the full native suite gates releases through the
+    # local `yarn ci`. Here it runs weekly and on demand.
+    if: ${{ github.event_name == 'workflow_dispatch' || github.event_name == 'schedule' }}
     needs: js
     runs-on: macos-26
     timeout-minutes: 75

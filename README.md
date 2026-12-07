@@ -144,7 +144,7 @@ Method and history: [benchmarks](docs/operations/01_benchmarks.md).
 
 ## Tested like a camera roll
 
-240+ native tests run on an iOS simulator and an Android emulator. GitHub Actions runs them on every push ([CI](.github/workflows/ci.yml)); the heavier real-media and HDR suites run in the local `yarn ci` before each release. They cover:
+240+ native tests run on an iOS simulator and an Android emulator. The whole suite runs in the local `yarn ci` before each release; GitHub Actions runs lint, types and unit tests on every push and the native suite weekly ([CI](.github/workflows/ci.yml)). They cover:
 - generated edge cases: odd sizes, rotation metadata, HDR, variable frame rate, offset tracks, 10 min files;
 - real camera media: 59.94 fps footage with B-frames, HE-AAC audio, 20 MP photos;
 - UI tests that drive the editors with taps.
