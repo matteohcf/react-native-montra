@@ -55,7 +55,7 @@ The [Native workflow](../../.github/workflows/native.yml) runs the native suites
 
 The example app is cached by its native inputs: the app loads its JavaScript from Metro, so a change to TypeScript or tests reuses the build. Each platform builds once per run; the Android APK holds both emulator ABIs (x86 for API 24, x86_64 for the rest). Fixtures, `node_modules`, Pods, AVD snapshots and ccache are cached too. A failed shard reruns its failed test files up to twice, with a warning on the run, since hosted runners sometimes lose the app or the simulator under load.
 
-Known emulator issues, each skipping one on-screen pixel check until it is checked on a real device: the Android 15 emulator sometimes does not show a paused video under animated overlays ([#1](https://github.com/matteohcf/react-native-montra/issues/1)), and the Android 10 emulator draws no rotated image ([#2](https://github.com/matteohcf/react-native-montra/issues/2)).
+Known emulator issues, each skipping one check until it is verified on a real device: the Android 15 emulator sometimes does not show a paused video under animated overlays ([#1](https://github.com/matteohcf/react-native-montra/issues/1)), and the Android 10 emulator draws no rotated image ([#2](https://github.com/matteohcf/react-native-montra/issues/2)) and returns an empty media library to the app ([#3](https://github.com/matteohcf/react-native-montra/issues/3)).
 
 ## Matrix
 
