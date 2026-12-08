@@ -337,8 +337,9 @@ export function ImagePreview({
   return (
     <View style={[styles.clip, { left: clip.x, top: clip.y, width: clip.width, height: clip.height }]}>
       {checker && <Checkerboard />}
-      {/* The transform sits on a wrapper: Android 10 draws nothing for an Image rotated by itself. */}
-      <View
+      <Image
+        source={{ uri: shown }}
+        resizeMode="stretch"
         style={{
           position: 'absolute',
           left: (clip.width - width) / 2,
@@ -353,9 +354,7 @@ export function ImagePreview({
             { rotate: `${transform.straighten ?? 0}deg` },
           ],
         }}
-      >
-        <Image source={{ uri: shown }} resizeMode="stretch" style={StyleSheet.absoluteFill} />
-      </View>
+      />
     </View>
   );
 }
