@@ -45,7 +45,7 @@ jobs:
     name: Android API ${{ matrix.api }} (${{ matrix.shard }})
     needs: build-android
     runs-on: ubuntu-latest
-    timeout-minutes: ${{ matrix.api == 24 && 120 || 45 }}
+    timeout-minutes: 60
     strategy:
       fail-fast: false
       matrix:
@@ -102,7 +102,8 @@ jobs:
           disk-size: 8G
           emulator-boot-timeout: 900
           force-avd-creation: false
-          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot-save -noaudio -no-boot-anim
+          # API 29 restored from the snapshot reports boot_completed before its system services are up.
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot-save -noaudio -no-boot-anim ${{ matrix.api == 29 && '-no-snapshot-load' || '' }}
           # On failure the logcat goes to the artifacts. The emulator sometimes hangs on shutdown after the tests (seen on
           # API 29), so it is killed outright.
           script: bash scripts/ci.sh; s=$?; [ $s = 0 ] || { adb logcat -d > .superpowers/logcat.txt; adb logcat -b crash -d > .superpowers/crash.txt; }; pkill -9 -f '[q]emu-system'; exit $s

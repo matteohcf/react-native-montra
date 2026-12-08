@@ -61,16 +61,19 @@ else
     adb wait-for-device
     until [ "$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = 1 ]; do sleep 2; done
   fi
+  # adb can hang on a struggling emulator (seen on API 24); where `timeout` exists, each step gets 3 minutes.
+  bounded() { if command -v timeout > /dev/null; then timeout 180 "$@"; else "$@"; fi; }
   export HARNESS_APP_PATH="$root/example/android/app/build/outputs/apk/debug/app-debug.apk"
-  adb install -r -g "$HARNESS_APP_PATH" > /dev/null
+  bounded adb install -r -g "$HARNESS_APP_PATH" > /dev/null
   # Test outputs would otherwise pile up on the emulator across runs.
-  adb shell run-as com.montra.example rm -rf cache/montra/exports
+  bounded adb shell run-as com.montra.example rm -rf cache/montra/exports
   # Seeds MediaStore for sources.harness.ts.
-  adb push "$library_fixture" /storage/emulated/0/Movies/montra_rot90.mp4 > /dev/null
+  bounded adb push "$library_fixture" /storage/emulated/0/Movies/montra_rot90.mp4 > /dev/null
   # Android 11+ scans with scan_volume, older versions with the broadcast; both run, each ignored where unsupported.
   # The broadcast needs the canonical path: Android 10 ignores /sdcard.
-  adb shell content call --uri content://media/external/file --method scan_volume --arg external_primary > /dev/null 2>&1 || true
-  adb shell am broadcast -a android.intent.action.MEDIA_SCANNER_SCAN_FILE -d file:///storage/emulated/0/Movies/montra_rot90.mp4 > /dev/null 2>&1 || true
+  bounded adb shell content call --uri content://media/external/file --method scan_volume --arg external_primary > /dev/null 2>&1 || true
+  bounded adb shell am broadcast -a android.intent.action.MEDIA_SCANNER_SCAN_FILE -d file:///storage/emulated/0/Movies/montra_rot90.mp4 > /dev/null 2>&1 || true
+  echo "· emulator ready"
 fi
 
 node_modules/.bin/react-native-harness --harnessRunner "$platform" "$@"
