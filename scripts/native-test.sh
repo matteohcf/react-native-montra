@@ -73,6 +73,8 @@ else
   # The broadcast needs the canonical path: Android 10 ignores /sdcard.
   bounded adb shell content call --uri content://media/external/file --method scan_volume --arg external_primary > /dev/null 2>&1 || true
   bounded adb shell am broadcast -a android.intent.action.MEDIA_SCANNER_SCAN_FILE -d file:///storage/emulated/0/Movies/montra_rot90.mp4 > /dev/null 2>&1 || true
+  # Android 8-10 drop the implicit broadcast to the scanner's manifest receiver; name the receiver.
+  bounded adb shell am broadcast -a android.intent.action.MEDIA_SCANNER_SCAN_FILE -n com.android.providers.media/.MediaScannerReceiver -d file:///storage/emulated/0/Movies/montra_rot90.mp4 > /dev/null 2>&1 || true
   echo "· emulator ready"
 fi
 
