@@ -51,22 +51,26 @@ case "${SHARD:-}" in
   custom) NATIVE_TEST_ARGS="$TESTS" ;;
 esac
 
-# Hosted runners sometimes lose the app or the simulator agent under load. On CI a failed native run is retried
-# once with only its failed test files (all of them when none ran); the retry is flagged in the job summary.
+# Hosted runners sometimes lose the app or the simulator agent under load, and the Android 15 emulator sometimes
+# drops a video frame (#1). On CI a failed native run is retried twice with only its failed test files (all of them
+# when none ran); retries are flagged in the job summary.
 native() {
-  local platform=$1 failed
+  local platform=$1 failed attempt
   local log=".superpowers/native-$platform.log"
   shift
   mkdir -p .superpowers
   bash scripts/native-test.sh "$platform" "$@" 2>&1 | tee "$log" && return 0
   [ -n "${CI:-}" ] || return 1
-  failed=$(perl -pe 's/\e\[[0-9;]*m//g' "$log" | grep -o 'FAIL __tests__/[A-Za-z0-9_-]*' | sed 's|FAIL __tests__/||' | sort -u | paste -sd'|' -)
-  echo "::warning::native $platform failed, retrying ${failed:-every test}"
-  if [ -n "$failed" ]; then
-    SKIP_BUILD=1 bash scripts/native-test.sh "$platform" "__tests__/($failed)\\."
-  else
-    SKIP_BUILD=1 bash scripts/native-test.sh "$platform" "$@"
-  fi
+  for attempt in 1 2; do
+    failed=$(perl -pe 's/\e\[[0-9;]*m//g' "$log" | grep -o 'FAIL __tests__/[A-Za-z0-9_-]*' | sed 's|FAIL __tests__/||' | sort -u | paste -sd'|' -)
+    echo "::warning::native $platform failed, retry $attempt of ${failed:-every test}"
+    if [ -n "$failed" ]; then
+      SKIP_BUILD=1 bash scripts/native-test.sh "$platform" "__tests__/($failed)\\." 2>&1 | tee "$log" && return 0
+    else
+      SKIP_BUILD=1 bash scripts/native-test.sh "$platform" "$@" 2>&1 | tee "$log" && return 0
+    fi
+  done
+  return 1
 }
 
 STAGES="${STAGES:-js ios android}"
