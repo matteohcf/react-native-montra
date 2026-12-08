@@ -23,6 +23,7 @@
     "bench:android": "bash scripts/bench.sh android",
     "smoke:expo:ios": "bash scripts/expo-smoke.sh ios",
     "smoke:expo:android": "bash scripts/expo-smoke.sh android",
+    "smoke:published": "bash scripts/published-smoke.sh",
     "ci:matrix": "node scripts/matrix.mjs"
   },
   "devDependencies": {

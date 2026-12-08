@@ -22,12 +22,11 @@ Dev builds only: Expo Go has no Montra native code. Add the config plugin:
 ```
 
 The plugin:
-- raises `android.compileSdkVersion` to 36 and `android.minSdkVersion` to 24;
-- raises `ios.deploymentTarget` to 15.1.
+- raises `android.compileSdkVersion` to 36, `android.minSdkVersion` to 24 and `ios.deploymentTarget` to 15.1 when the app sets them lower; unset values keep the Expo template's defaults, which are already at or above these.
 
 It never lowers a value set by the app or by `expo-build-properties`. `photosPermission` sets `NSPhotoLibraryUsageDescription`, which is needed for `ph://` sources; an existing value is kept. Without the option, the plist is untouched.
 
-[example-expo](../../example-expo) is an SDK 58 app. `yarn smoke:expo:ios` / `yarn smoke:expo:android` build it, run every engine entry point once, and screenshot the editor.
+[example-expo](../../example-expo) is an SDK 58 app. `yarn smoke:expo:ios` / `yarn smoke:expo:android` build it, run every engine entry point once, and screenshot the editor. `yarn smoke:published ios|android [version]` does the same on a copy of the app outside the workspace, with the packages installed from npm.
 
 ## Media formats
 

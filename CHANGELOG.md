@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.1.1
+
+- **Android works when installed from npm.** 0.1.0 shipped without `android/src` (the native engine and preview), so Android apps failed at start with "HybridObject Engine has not yet been registered". CI now checks that every source file is in the package.
+- Expo plugin: no longer writes its floors into apps that leave them unset. It lowered Expo SDK 58's defaults (compileSdk 37, iOS 16.4), and the Expo modules then failed to build or link.
+- Released from CI through npm trusted publishing, with provenance.
+- `yarn smoke:published ios|android` runs the Expo smoke on the packages installed from npm.
+
 ## 0.1.0
 
 First public release.

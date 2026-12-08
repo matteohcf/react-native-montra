@@ -21,7 +21,7 @@ jobs:
       # Trusted publishing (OIDC) needs npm 11.5.1 or later.
       - run: npm install -g npm@11
       - run: yarn install --immutable
-      - run: yarn lint && yarn typecheck && yarn test
+      - run: yarn lint && yarn typecheck && yarn test && bash scripts/check-pack.sh
       - name: Check the tag matches the packages
         run: |
           for p in core ui; do

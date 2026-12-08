@@ -12,21 +12,17 @@ function compareVersions(a, b) {
   return 0;
 }
 
+// Unset values are left alone: the Expo SDKs that support RN 0.81+ default to these floors or higher.
 function raiseGradleProperties(items) {
-  const out = items.map((item) => {
+  return items.map((item) => {
     const floor = item.type === 'property' ? GRADLE_FLOORS[item.key] : undefined;
     return floor && !(Number(item.value) >= floor) ? { ...item, value: String(floor) } : item;
   });
-  for (const [key, floor] of Object.entries(GRADLE_FLOORS)) {
-    if (!out.some((i) => i.type === 'property' && i.key === key))
-      out.push({ type: 'property', key, value: String(floor) });
-  }
-  return out;
 }
 
 function raisePodfileProperties(props) {
   const current = props['ios.deploymentTarget'];
-  return current && compareVersions(current, IOS_DEPLOYMENT_TARGET) >= 0
+  return !current || compareVersions(current, IOS_DEPLOYMENT_TARGET) >= 0
     ? props
     : { ...props, 'ios.deploymentTarget': IOS_DEPLOYMENT_TARGET };
 }

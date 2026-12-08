@@ -78,6 +78,7 @@ if [[ " $STAGES " == *" js "* ]]; then
   stage lint yarn lint
   stage typecheck yarn typecheck
   stage test yarn test
+  stage pack bash scripts/check-pack.sh
 fi
 stage fixtures yarn fixtures
 [[ " $STAGES " == *" ios "* ]] && stage "native ios ($DEVICE_MODEL, iOS $IOS_VERSION)" native ios ${NATIVE_TEST_ARGS:-}

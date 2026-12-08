@@ -18,11 +18,12 @@ describe('plugin', () => {
     expect(raisePodfileProperties({ 'ios.deploymentTarget': '15.0' })['ios.deploymentTarget']).toBe('15.1');
   });
 
-  test('plugin: adds missing values', () => {
-    const gradle = raiseGradleProperties([{ type: 'comment', value: 'x' }]);
-    expect(valueOf(gradle, 'android.compileSdkVersion')).toEqual(['36']);
-    expect(valueOf(gradle, 'android.minSdkVersion')).toEqual(['24']);
-    expect(raisePodfileProperties({})['ios.deploymentTarget']).toBe('15.1');
+  test('plugin: keeps the template values when unset', () => {
+    // Expo templates set their own, higher floors when the property is missing (SDK 58: compileSdk 37,
+    // iOS 16.4); writing ours would lower them.
+    const items: Item[] = [{ type: 'comment', value: 'x' }];
+    expect(raiseGradleProperties(items)).toEqual(items);
+    expect(raisePodfileProperties({})).toEqual({});
   });
 
   test('plugin: never lowers', () => {

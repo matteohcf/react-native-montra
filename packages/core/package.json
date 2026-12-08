@@ -1,6 +1,6 @@
 {
   "name": "@react-native-montra/core",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Headless video and photo editing engine for React Native (trim, crop, rotate, export) on native platform encoders.",
   "main": "src/index.ts",
   "types": "src/index.ts",
@@ -15,7 +15,7 @@
     "android/fix-prefab.gradle",
     "android/gradle.properties",
     "android/CMakeLists.txt",
-    "android/src",
+    "android/src/**",
     "ios/**/*.{h,m,mm,swift}",
     "*.podspec",
     "app.plugin.js",

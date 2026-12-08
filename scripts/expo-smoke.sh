@@ -1,11 +1,13 @@
 #!/usr/bin/env bash
 # Builds example-expo as a dev build, launches it, and waits for its MONTRA_SMOKE line.
 # Usage: scripts/expo-smoke.sh ios|android. The native folders are regenerated and deleted afterwards.
+# APP_DIR runs it on another copy of the app; SHOT moves the final screenshot.
 set -euo pipefail
 platform=${1:?ios|android}
-cd "$(dirname "$0")/../example-expo"
+root=$(cd "$(dirname "$0")/.." && pwd)
+cd "${APP_DIR:-$root/example-expo}"
 log=$(mktemp)
-shot="../docs/assets/expo/$platform-editor.png"
+shot="${SHOT:-$root/docs/assets/expo/$platform-editor.png}"
 metro=""
 logger=""
 export CI=1
@@ -30,6 +32,12 @@ else
   logger=$!
   adb reverse tcp:8081 tcp:8081
   npx expo run:android --no-bundler --variant debug
+  # Android 17 asks the dev client for local network access before it reaches Metro.
+  if adb shell pm grant com.montra.expo android.permission.ACCESS_LOCAL_NETWORK 2>/dev/null; then
+    adb shell am force-stop com.montra.expo
+    adb shell am start -a android.intent.action.VIEW \
+      -d 'exp+montra-expo://expo-development-client/?url=http%3A%2F%2Flocalhost%3A8081' >/dev/null
+  fi
 fi
 
 for _ in $(seq 120); do

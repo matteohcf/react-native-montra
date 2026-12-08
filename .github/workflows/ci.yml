@@ -21,6 +21,7 @@ jobs:
       - run: yarn lint
       - run: yarn typecheck
       - run: yarn test
+      - run: bash scripts/check-pack.sh
 
   android-lint:
     name: Android API levels (lint)
