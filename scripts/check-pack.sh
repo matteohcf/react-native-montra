@@ -8,7 +8,7 @@ check() {
   local pkg=$1
   shift
   local packed missing
-  packed=$(cd "packages/$pkg" && yarn pack --dry-run | sed -n 's/^➤ YN0000: //p')
+  packed=$(cd "packages/$pkg" && yarn pack --dry-run --json | sed -n 's/^{"location":"\(.*\)"}$/\1/p')
   missing=$(cd "packages/$pkg" && git ls-files "$@" | grep -v '__tests__' | grep -vxF -f <(echo "$packed") || true)
   if [ -n "$missing" ]; then
     echo "@react-native-montra/$pkg would publish without:"
