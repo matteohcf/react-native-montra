@@ -23,7 +23,7 @@ final class HybridMediaPreview: HybridMediaPreviewSpec {
   var onTimeUpdate: ((Double) -> Void)?
   var onError: ((String) -> Void)?
 
-  let view = UIView()
+  let view = WindowObservingView()
   private let clipView = UIView()
   private let playerLayer = AVPlayerLayer()
   private let player = AVQueuePlayer()
@@ -48,6 +48,9 @@ final class HybridMediaPreview: HybridMediaPreviewSpec {
     playerLayer.videoGravity = .resize
     playerLayer.anchorPoint = .zero
     clipView.layer.addSublayer(playerLayer)
+    // onDropView is not called when the view unmounts (not recyclable, and RN builds without
+    // ENABLE_RCT_COMPONENT_VIEW_INVALIDATE), and a JS ref keeps this object alive: stop playing off-window.
+    view.onWindowChange = { [weak self] in self?.applyPaused() }
     timeObserver = player.addPeriodicTimeObserver(
       forInterval: CMTime(value: 1, timescale: 4), queue: .main
     ) { [weak self] time in
@@ -127,7 +130,7 @@ final class HybridMediaPreview: HybridMediaPreviewSpec {
     if !paused { lastSeekMs = nil }
     let rate = Float(speed.isFinite && speed > 0 ? speed : 1)
     // Setting a non-zero rate plays; play() would reset it to 1 on every prop update.
-    if paused || looper?.status != .ready { player.pause() } else if player.rate != rate { player.rate = rate }
+    if paused || view.window == nil || looper?.status != .ready { player.pause() } else if player.rate != rate { player.rate = rate }
   }
 
   private func load() {
@@ -210,5 +213,14 @@ final class HybridMediaPreview: HybridMediaPreviewSpec {
   private static func message(_ error: Error) -> String {
     if case RuntimeError.error(let message) = error { return message }
     return "montra/UNSUPPORTED_FORMAT: \(error.localizedDescription)"
+  }
+}
+
+final class WindowObservingView: UIView {
+  var onWindowChange: (() -> Void)?
+
+  override func didMoveToWindow() {
+    super.didMoveToWindow()
+    onWindowChange?()
   }
 }
