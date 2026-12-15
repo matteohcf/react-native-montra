@@ -8,7 +8,7 @@ import {
   type ForwardedRef,
   type MutableRefObject,
 } from 'react';
-import { AccessibilityInfo, Alert, type StyleProp, type ViewStyle } from 'react-native';
+import { AccessibilityInfo, type StyleProp, type ViewStyle } from 'react-native';
 import {
   cache,
   createImageProject,
@@ -24,7 +24,7 @@ import {
 import { exportAll, moveItem, removeItem, restoreIndex, restoreItem, type CarouselJob } from './carousel';
 import { createEditorState, type EditorState } from './editor';
 import { StatusScreen } from './chrome';
-import { EditorShell, type ChromeSlots } from './EditorShell';
+import { EditorShell, useDiscardGuard, type ChromeSlots } from './EditorShell';
 import { ExportSheet } from './ExportSheet';
 import { isEdited, Strip, useVideoThumbs, type Item } from './CarouselStrip';
 import { MontraThemeProvider, useHaptics, useStrings, type ThemeOverrides } from './theme';
@@ -292,17 +292,10 @@ function CarouselBody({
     }
   };
 
-  const back = onCancel
-    ? () => {
-        const editor = editorRef.current;
-        const edited = reshaped || shown.some(isEdited) || !!editor?.canUndo || !!editor?.inSession;
-        if (!edited) return onCancel();
-        Alert.alert(strings.discardTitle, undefined, [
-          { text: strings.keepEditing, style: 'cancel' },
-          { text: strings.discard, style: 'destructive', onPress: onCancel },
-        ]);
-      }
-    : undefined;
+  const back = useDiscardGuard(() => {
+    const editor = editorRef.current;
+    return reshaped || shown.some(isEdited) || !!editor?.canUndo || !!editor?.inSession;
+  }, onCancel);
 
   useImperativeHandle(handleRef, () => ({
     // A getter: the item editor re-renders without this component.

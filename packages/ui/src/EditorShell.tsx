@@ -7,7 +7,7 @@ import {
   useState,
   type ReactNode,
 } from 'react';
-import { Pressable, ScrollView, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
+import { Alert, Pressable, ScrollView, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 import { Text } from './text';
 import Animated, { FadeIn, FadeInDown } from 'react-native-reanimated';
 import { useBackHandler } from './useBackHandler';
@@ -264,6 +264,19 @@ export function EditorShell({
 // Rendered as its own component, so a slot may use hooks and come and go freely.
 export function Slot<P>({ render, props }: { render: (props: P) => ReactNode; props: P }) {
   return <>{render(props)}</>;
+}
+
+// Close and Android back ask before dropping edits; unedited media closes at once.
+export function useDiscardGuard(isEdited: () => boolean, onCancel?: () => void) {
+  const strings = useStrings();
+  if (!onCancel) return undefined;
+  return () => {
+    if (!isEdited()) return onCancel();
+    Alert.alert(strings.discardTitle, undefined, [
+      { text: strings.keepEditing, style: 'cancel' },
+      { text: strings.discard, style: 'destructive', onPress: onCancel },
+    ]);
+  };
 }
 
 // The default top bar; ImageCropper uses it too, without history.

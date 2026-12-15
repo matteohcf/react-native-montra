@@ -12,7 +12,7 @@ import {
   type OutputOptions,
 } from '@react-native-montra/core';
 import { SourceGate } from './chrome';
-import { EditorShell, type ChromeSlots } from './EditorShell';
+import { EditorShell, useDiscardGuard, type ChromeSlots } from './EditorShell';
 import { SavingSheet } from './ExportSheet';
 import { MontraThemeProvider, type ThemeOverrides } from './theme';
 import { resolveCropConfig, type CropConfig, type EditorTool } from './tools';
@@ -112,6 +112,8 @@ function ImageEditorBody({
     },
   }));
 
+  const discard = useDiscardGuard(() => editor.canUndo || editor.inSession, onCancel);
+
   return (
     <EditorShell
       kind="image"
@@ -121,7 +123,7 @@ function ImageEditorBody({
       tools={available}
       initialTool={initialTool}
       onSave={save}
-      onCancel={onCancel}
+      onCancel={discard}
       handleBack={handleBack}
       saveLabel={saveLabel}
       busy={busy}

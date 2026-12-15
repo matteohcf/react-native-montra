@@ -11,7 +11,7 @@ import {
 } from '@react-native-montra/core';
 import { SourceGate } from './chrome';
 import type { CropperProps } from './Cropper';
-import { EditorShell, type ChromeSlots } from './EditorShell';
+import { EditorShell, useDiscardGuard, type ChromeSlots } from './EditorShell';
 import { ExportSheet } from './ExportSheet';
 import { MontraThemeProvider, type ThemeOverrides } from './theme';
 import { Timeline } from './Timeline';
@@ -140,6 +140,8 @@ function VideoEditorBody({
     },
   }));
 
+  const discard = useDiscardGuard(() => editor.canUndo || editor.inSession, onCancel);
+
   return (
     <EditorShell
       kind="video"
@@ -150,7 +152,7 @@ function VideoEditorBody({
       initialTool={initialTool}
       renderTimeline={(props) => <Timeline {...props} renderHandle={renderTrimHandle} />}
       onSave={save}
-      onCancel={onCancel}
+      onCancel={discard}
       handleBack={handleBack}
       saveLabel={saveLabel}
       busy={progress !== undefined}
