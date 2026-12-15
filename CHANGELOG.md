@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.2
+
+- iOS: the preview stops playing when its view leaves the screen. A hidden player kept running while a tool (crop) replaced the stage, so the playhead jumped, and its audio went on after save until the app closed.
+
 ## 0.1.1
 
 - **Android works when installed from npm.** 0.1.0 shipped without `android/src` (the native engine and preview), so Android apps failed at start with "HybridObject Engine has not yet been registered". CI now checks that every source file is in the package.
