@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Adjust and Straighten: a drag whose first move left the value unchanged no longer slips past the history, so Undo lights up and closing the editor asks before dropping the edit.
 - Crop: with few aspect ratios the chips share the row evenly instead of sitting at its far ends.
 - Carousel: reordering is smooth. The thumbnails making room no longer crawl behind the finger, the lifted one stays on top on Android, and a drop no longer flashes the strip one slot off for a frame. Screen readers read the items in the order shown.
 - Carousel: the strip's thumbnails show filters and Adjust, not only the framing.

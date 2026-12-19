@@ -444,6 +444,15 @@ describe('adjust', () => {
     expect(adjust(s)).toEqual({ saturation: 0.3 });
     expect(editorReducer(s, { type: 'undo' }).present.clips[0]).not.toHaveProperty('adjust');
   });
+
+  it('a drag whose first move changes nothing is still an undo step', () => {
+    const s = run(
+      { type: 'adjust', key: 'saturation', value: 0, gesture: 3 },
+      { type: 'adjust', key: 'saturation', value: 0.2, gesture: 3 },
+    );
+    expect(s.past).toHaveLength(1);
+    expect(editorReducer(s, { type: 'undo' }).present.clips[0]).not.toHaveProperty('adjust');
+  });
 });
 
 describe('setAdjust', () => {

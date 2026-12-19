@@ -171,7 +171,8 @@ export function editorReducer(state: EditorState, action: EditorAction): EditorS
   else if (c?.aspect !== undefined && resized && cropNow) next = fitRect(next, c.aspect);
   next = fitStraighten(next);
   const gesture = action.type === 'straighten' || action.type === 'adjust' ? action.gesture : undefined;
-  if (JSON.stringify(next) === JSON.stringify(state.present)) return { ...state, lastGesture: gesture };
+  // A no-op must not claim the gesture: its first real change has to open a history step.
+  if (JSON.stringify(next) === JSON.stringify(state.present)) return state;
   if (gesture !== undefined && gesture === state.lastGesture)
     return { ...state, present: next, future: [], lastGesture: gesture };
   const past = [...state.past, state.present];
