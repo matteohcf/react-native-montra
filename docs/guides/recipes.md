@@ -101,6 +101,8 @@ Free crop. EXIF orientation is applied, and the metadata is stripped.
 />
 ```
 
+`videoBitrate` is a target, not a limit. On Android 12+ phones the system raises a low VBR bitrate to its own quality floor for outputs between 320×240 and 1080p (a Galaxy S21 turns 4.5 Mbit/s at 1080p into about 7.5). When the size matters, set `maxFileSize`: the export then shrinks the frame until the file fits.
+
 ## Story or reel
 
 A vertical clip for a story upload: the crop is locked to 9:16, a longer source opens trimmed to 60 s, and the file stays under the limit.

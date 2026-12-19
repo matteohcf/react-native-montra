@@ -5,6 +5,7 @@
 - Videos that play faster than 60 fps (a 120 fps source, or 30 fps at 4x) export at 60 fps unless `maxFrameRate` says otherwise, with the bitrate scaled to the frames kept. A 4K120 clip at 2x came out as 240 fps H.264, beyond what most phones can play.
 - Android: `maxFrameRate` holds on sped-up clips; the output had the cap times the speed.
 - iOS: HDR video is shown tone-mapped in the preview, like the default export. It looked blown out, and the first adjustment changed its brightness.
+- Docs: on Android 12+ the system can raise a low `videoBitrate` to its quality floor; `maxFileSize` still holds.
 - Example: Gallery screen to edit the latest library photos and videos; harness runs on a USB Android phone (`scripts/native-test.sh android-device`).
 
 ## 0.1.2
