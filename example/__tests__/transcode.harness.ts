@@ -41,6 +41,12 @@ const bitrateOf = (info: { fileSize: number; durationMs: number }) =>
   (info.fileSize * 8000) / info.durationMs;
 
 describe('transcode', () => {
+  it('transcode: whole clip whose length the probe rounds up', async () => {
+    const { result, info } = await run(await videoProject('h264_62frames.mp4', nearlyFull));
+    expect(result.passthrough).toBe(false);
+    expect(Math.abs(info.durationMs - 2067)).toBeLessThanOrEqual(40);
+  });
+
   it('transcode: crop', async () => {
     const { result, info } = await run(
       await videoProject('quadrants_1280x720_3s.mp4', crop({ x: 0, y: 0, width: 0.5, height: 1 })),

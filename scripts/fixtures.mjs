@@ -215,6 +215,17 @@ const recipes = {
     '320k',
     ...mp4,
   ],
+  // 62 frames at 30 fps in a 600 timescale, like iPhone files: 2066.67 ms, which a probe rounds up past the end.
+  'h264_62frames.mp4': [
+    ...video('640x360'),
+    '-frames:v',
+    '62',
+    ...h264,
+    '-an',
+    '-movie_timescale',
+    '600',
+    ...mp4,
+  ],
   'h264_noaudio_5s.mp4': [...video('1280x720'), '-t', '5', ...h264, '-an', ...mp4],
   // Dropping every 7th frame leaves irregular frame intervals: a real VFR stream.
   'h264_vfr_6s.mp4': [

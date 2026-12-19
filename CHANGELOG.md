@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- iOS export: an edited video kept to its full length failed with "cannot read media … -11841" when its duration was not a whole millisecond and rounded up (a 254-frame iPhone clip, 8466.67 ms). The export now ends at the file's own duration.
 - Android: a camera DNG (an iPhone ProRAW photo) showed sideways in the photo editor, the crop tool and the carousel strip; the saved file was upright. Images Android's viewer cannot orient are now shown through the export path.
 
 ## 0.1.3

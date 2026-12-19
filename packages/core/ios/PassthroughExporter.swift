@@ -30,10 +30,11 @@ final class PassthroughExporter: Exporter {
 
   private func runUnwrapped() async throws -> ExportResult {
     // Probing here, not only in TS, keeps the truncation check even when the caller supplies MediaInfo.
-    let info = try await Probe.run(uri: request.uri, allowNetwork: false)
+    _ = try await Probe.run(uri: request.uri, allowNetwork: false)
     let source = try await SourceResolver.resolve(request.uri, allowNetwork: false)
     let asset = source.asset
-    let duration = CMTime(value: CMTimeValue(info.durationMs), timescale: 1000)
+    // The asset's own duration: info.durationMs is rounded and can end past the last frame.
+    let duration = try await asset.load(.duration)
     let range = CMTimeRange(
       start: CMTime(value: CMTimeValue(request.startMs), timescale: 1000),
       end: CMTimeMinimum(CMTime(value: CMTimeValue(request.endMs), timescale: 1000), duration))

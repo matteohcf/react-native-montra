@@ -77,6 +77,20 @@
       }
     },
     {
+      "file": "h264_62frames.mp4",
+      "expect": {
+        "width": 640,
+        "height": 360,
+        "rotation": 0,
+        "videoCodec": "h264",
+        "hasAudio": false,
+        "isHDR": false,
+        "fps": 30,
+        "durationMs": 2067,
+        "durationToleranceMs": 1
+      }
+    },
+    {
       "file": "h264_vfr_6s.mp4",
       "expect": {
         "width": 1280,

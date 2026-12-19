@@ -43,7 +43,8 @@ final class Transcoder: Exporter {
       throw montraError(.unsupportedFormat, "no video track")
     }
     let audioTrack = request.muted ? nil : try await asset.loadTracks(withMediaType: .audio).first
-    let duration = CMTime(value: CMTimeValue(info.durationMs), timescale: 1000)
+    // The asset's own duration: info.durationMs is rounded and can end past the last frame, which the reader rejects.
+    let duration = try await asset.load(.duration)
     let range = CMTimeRange(
       start: CMTime(value: CMTimeValue(request.startMs), timescale: 1000),
       end: CMTimeMinimum(CMTime(value: CMTimeValue(request.endMs), timescale: 1000), duration))
