@@ -88,6 +88,21 @@
       }
     },
     {
+      "file": "quadrants_hlg_3s.mov",
+      "unsupported": { "android": "device" },
+      "expect": {
+        "width": 1280,
+        "height": 720,
+        "rotation": 0,
+        "videoCodec": "hevc",
+        "hasAudio": false,
+        "isHDR": true,
+        "fps": 30,
+        "durationMs": 3000,
+        "durationToleranceMs": 100
+      }
+    },
+    {
       "file": "hevc_hlg10_5s.mov",
       "unsupported": { "android": "device" },
       "expect": {

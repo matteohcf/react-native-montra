@@ -107,7 +107,7 @@ enum Probe {
     }
   }
 
-  private static func isHDR(_ format: CMFormatDescription) -> Bool {
+  static func isHDR(_ format: CMFormatDescription) -> Bool {
     guard let transfer = CMFormatDescriptionGetExtension(
       format, extensionKey: kCMFormatDescriptionExtension_TransferFunction) as? String else { return false }
     return transfer == (kCMFormatDescriptionTransferFunction_ITU_R_2100_HLG as String)

@@ -31,6 +31,7 @@ final class HybridMediaPreview: HybridMediaPreviewSpec {
   private var loaded: (uri: String, startMs: Double, endMs: Double)?
   private var range = CMTimeRange.zero
   private var asset: AVAsset?
+  private var isHDR = false
   private var appliedMatrix: [Double] = []
   private var durationMs = 0.0
   private var loadTask: Task<Void, Never>?
@@ -146,15 +147,17 @@ final class HybridMediaPreview: HybridMediaPreviewSpec {
       do {
         let asset = try await SourceResolver.resolve(source.uri, allowNetwork: false).asset
         let duration = try await asset.load(.duration)
+        let formats = try await asset.loadTracks(withMediaType: .video).first?.load(.formatDescriptions) ?? []
         guard let self, !Task.isCancelled else { return }
         let start = CMTime(value: CMTimeValue(max(0, source.startMs)), timescale: 1000)
         let end = CMTimeMinimum(CMTime(value: CMTimeValue(min(source.endMs, 1e12)), timescale: 1000), duration)
         self.range = CMTimeRange(start: start, end: end)
         self.durationMs = duration.seconds * 1000
         self.asset = asset
+        self.isHDR = formats.contains(where: Probe.isHDR)
         self.appliedMatrix = self.colorMatrix
         let item = AVPlayerItem(asset: asset)
-        item.videoComposition = Self.composition(asset, self.colorMatrix)
+        item.videoComposition = Self.composition(asset, self.colorMatrix, hdr: self.isHDR)
         self.observe(AVPlayerLooper(player: self.player, templateItem: item, timeRange: self.range))
       } catch {
         guard let self, !Task.isCancelled else { return }
@@ -197,17 +200,25 @@ final class HybridMediaPreview: HybridMediaPreviewSpec {
   private func applyColor() {
     appliedMatrix = colorMatrix
     guard let asset else { return }
-    let composition = Self.composition(asset, colorMatrix)
+    let composition = Self.composition(asset, colorMatrix, hdr: isHDR)
     for item in player.items() { item.videoComposition = composition }
     // A paused item keeps showing the old frame until it renders again.
     if player.rate == 0 { player.seek(to: player.currentTime(), toleranceBefore: .zero, toleranceAfter: .zero) }
   }
 
-  private static func composition(_ asset: AVAsset, _ m: [Double]) -> AVVideoComposition? {
-    guard m.count == 20 else { return nil }
-    return AVMutableVideoComposition(asset: asset) { request in
+  private static func composition(_ asset: AVAsset, _ m: [Double], hdr: Bool) -> AVVideoComposition? {
+    guard m.count == 20 || hdr else { return nil }
+    let composition = AVMutableVideoComposition(asset: asset) { request in
       request.finish(with: ColorAdjust.apply(request.sourceImage, m), context: nil)
     }
+    // Rendered into BT.709, HDR is tone-mapped like the default export; left alone the player shows it
+    // as SDR-clipped or EDR, and the first adjustment would visibly change its brightness.
+    if hdr {
+      composition.colorPrimaries = AVVideoColorPrimaries_ITU_R_709_2
+      composition.colorTransferFunction = AVVideoTransferFunction_ITU_R_709_2
+      composition.colorYCbCrMatrix = AVVideoYCbCrMatrix_ITU_R_709_2
+    }
+    return composition
   }
 
   private static func message(_ error: Error) -> String {

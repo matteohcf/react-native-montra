@@ -1,8 +1,9 @@
-import { View } from 'react-native';
+import { Platform, View } from 'react-native';
 import { describe, expect, it } from 'react-native-harness';
 import { render } from './support/render';
 import {
   exportProject,
+  frameAt,
   MediaPreview,
   MontraError,
   previewLayout,
@@ -12,7 +13,13 @@ import {
   type MediaPreviewHandle,
 } from '@react-native-montra/core';
 import { crop, trim, videoProject } from './support/projects';
-import { quadrantsOf, transformQuadrants, type Quadrants } from './support/quadrants';
+import {
+  pixelsOfFile,
+  QUADRANT_CENTRES,
+  quadrantsOf,
+  transformQuadrants,
+  type Quadrants,
+} from './support/quadrants';
 import { eventually, screenPixels, screenQuadrants, type Measurable } from './support/screen';
 
 const SIZE = { width: 240, height: 240 };
@@ -135,6 +142,30 @@ describe('preview', () => {
     m.unmount();
     const result = await exportProject(project).promise;
     expect(shown).toEqual(await quadrantsOf(result.uri));
+  });
+
+  // An HDR source is shown tone-mapped, like the default export: an untouched HLG frame read as SDR
+  // looks blown out, and the first adjustment would jump to the tone-mapped look.
+  it('preview: hdr looks like the tone-mapped export', async () => {
+    const project = await videoProject('quadrants_hlg_3s.mov', trim(0, 1000));
+    const m = await mount(project);
+    try {
+      await m.ready();
+    } catch (e) {
+      m.unmount();
+      // The Android emulator has no 10-bit HEVC decoder; see hdr.harness.ts.
+      if (Platform.OS === 'android' && m.errors.length) return;
+      throw e;
+    }
+    const shown = await m.pixels();
+    m.unmount();
+    const result = await exportProject(project).promise;
+    const frame = await frameAt(result.uri, 0, { maxSize: 640 });
+    const exported = await pixelsOfFile(frame.uri, QUADRANT_CENTRES);
+    const far = shown
+      .flatMap((px, i) => px.map((c, j) => Math.abs(c - exported[i]![j]!)))
+      .filter((d) => d > 24);
+    expect({ shown, exported, far: far.length }).toEqual({ shown, exported, far: 0 });
   });
 
   it('preview: rerender updates transform', async () => {
