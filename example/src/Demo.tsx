@@ -1,5 +1,5 @@
 import { useEffect, useState, type ReactElement } from 'react';
-import { Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Alert, Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import type { ImageResult } from '@react-native-montra/core';
 import {
   CarouselEditor,
@@ -210,14 +210,14 @@ export function Demo({ initialRoute = 'home' }: { initialRoute?: DemoRoute }) {
               source={pick.uri}
               onDone={done}
               onCancel={back}
-              onError={(e) => setError(e.message)}
+              onError={(e) => Alert.alert('Export failed', e.message)}
             />
           ) : (
             <ImageEditor
               source={pick.uri}
               onDone={done}
               onCancel={back}
-              onError={(e) => setError(e.message)}
+              onError={(e) => Alert.alert('Export failed', e.message)}
             />
           )}
         </MontraThemeProvider>
