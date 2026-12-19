@@ -307,7 +307,8 @@ export function Demo({ initialRoute = 'home' }: { initialRoute?: DemoRoute }) {
 const styles = StyleSheet.create({
   home: { flex: 1, backgroundColor: '#000' },
   editor: { flex: 1 },
-  content: { padding: 24, paddingTop: 72, gap: 12 },
+  // Android draws edge to edge: keep the last result above the navigation bar.
+  content: { padding: 24, paddingTop: 72, paddingBottom: 96, gap: 12 },
   title: { color: '#fff', fontSize: 32, fontWeight: '700', marginBottom: 12 },
   button: {
     backgroundColor: '#1C1C1E',
