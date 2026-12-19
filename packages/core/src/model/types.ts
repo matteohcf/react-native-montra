@@ -37,7 +37,8 @@ export type OutputOptions = {
   videoBitrate?: number;
   codec?: 'h264' | 'hevc';
   hdr?: 'tonemap' | 'keep';
-  // Videos only, 1..240. Faster sources drop frames down to this rate.
+  // Videos only, 1..240. Faster sources drop frames down to this rate. Unset, clips that play faster than
+  // 60 fps (a 120 fps source, or 30 fps at 4x) are capped at 60.
   maxFrameRate?: number;
   // Images only.
   // 'auto' keeps png / gif / webp sources (and their transparency) as png or webp, else jpeg.

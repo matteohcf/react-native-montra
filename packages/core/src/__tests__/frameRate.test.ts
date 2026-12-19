@@ -29,6 +29,39 @@ describe('output.maxFrameRate', () => {
     expect(() => validateProject(image)).toThrow(MontraError);
   });
 
+  // Above 60 fps most phones cannot play the file back smoothly, and the extra frames only cost bytes.
+  it('caps at 60 fps when unset and the clip plays faster', () => {
+    const info120 = { ...videoInfo, fps: 120 };
+    expect(
+      transcodeRequest(
+        video(() => {}, info120),
+        info120,
+        range,
+      ).maxFrameRate,
+    ).toBe(60);
+    expect(
+      transcodeRequest(
+        video((p) => (p.clips[0].speed = 4)),
+        videoInfo,
+        range,
+      ).maxFrameRate,
+    ).toBe(60);
+    expect(
+      transcodeRequest(
+        video((p) => (p.clips[0].speed = 2)),
+        videoInfo,
+        range,
+      ).maxFrameRate,
+    ).toBe(0);
+    expect(
+      transcodeRequest(
+        video((p) => (p.output.maxFrameRate = 240), info120),
+        info120,
+        range,
+      ).maxFrameRate,
+    ).toBe(240);
+  });
+
   it('travels in the transcode request, 0 when unset', () => {
     expect(transcodeRequest(video(), videoInfo, range).maxFrameRate).toBe(0);
     expect(

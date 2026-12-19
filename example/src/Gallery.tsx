@@ -32,7 +32,11 @@ export function Gallery({ onPick, onBack }: { onPick(pick: GalleryPick): void; o
     ensurePermission()
       .then((ok) => {
         if (!ok) throw new Error('Permission denied');
-        return CameraRoll.getPhotos({ first: 40, assetType: 'All', include: ['playableDuration'] });
+        return CameraRoll.getPhotos({
+          first: 40,
+          assetType: 'All',
+          include: ['playableDuration', 'filename'],
+        });
       })
       .then(
         (page) => setItems(page.edges),
@@ -55,7 +59,7 @@ export function Gallery({ onPick, onBack }: { onPick(pick: GalleryPick): void; o
           return (
             <Pressable
               accessibilityRole="button"
-              accessibilityLabel={`Gallery item ${index + 1} ${kind}`}
+              accessibilityLabel={`Gallery item ${index + 1} ${kind} ${item.node.image.filename ?? ''}`}
               onPress={() => onPick({ uri: item.node.image.uri, kind })}
               style={styles.tile}
             >

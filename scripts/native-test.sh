@@ -1,10 +1,12 @@
 #!/usr/bin/env bash
 # Runs the harness tests (example/__tests__/*.harness.ts) against the real native engine.
-# Usage: scripts/native-test.sh ios|android [extra react-native-harness args]
+# Usage: scripts/native-test.sh ios|android|android-device [extra react-native-harness args]
+# android-device runs on the USB phone named by ANDROID_DEVICE=manufacturer:model (and ANDROID_SERIAL when
+# several devices are attached).
 # SKIP_BUILD=1 reuses the last debug build; BUILD_ONLY=1 builds and stops. ANDROID_ARCH picks the ABI (x86_64 on
 # Linux CI emulators).
 set -euo pipefail
-platform="${1:?usage: native-test.sh ios|android}"
+platform="${1:?usage: native-test.sh ios|android|android-device}"
 shift
 cd "$(dirname "$0")/.."
 root="$PWD"
@@ -56,7 +58,7 @@ if [ "$platform" = ios ]; then
   xcrun simctl addmedia "$udid" "$library_fixture"
 else
   avd="${AVD_NAME:-Medium_Phone}"
-  if ! adb devices | grep -q "^emulator-.*device$"; then
+  if [ "$platform" = android ] && ! adb devices | grep -q "^emulator-.*device$"; then
     emulator -avd "$avd" -no-window -no-audio -no-boot-anim > /dev/null 2>&1 &
     adb wait-for-device
     until [ "$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = 1 ]; do sleep 2; done
@@ -75,7 +77,8 @@ else
   bounded adb shell am broadcast -a android.intent.action.MEDIA_SCANNER_SCAN_FILE -d file:///storage/emulated/0/Movies/montra_rot90.mp4 > /dev/null 2>&1 || true
   # Android 8-10 drop the implicit broadcast to the scanner's manifest receiver; name the receiver.
   bounded adb shell am broadcast -a android.intent.action.MEDIA_SCANNER_SCAN_FILE -n com.android.providers.media/.MediaScannerReceiver -d file:///storage/emulated/0/Movies/montra_rot90.mp4 > /dev/null 2>&1 || true
-  echo "· emulator ready"
+  bounded adb reverse tcp:8099 tcp:8099 > /dev/null
+  echo "· device ready"
 fi
 
 node_modules/.bin/react-native-harness --harnessRunner "$platform" "$@"

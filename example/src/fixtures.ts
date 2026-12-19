@@ -2,9 +2,9 @@ import { Platform } from 'react-native';
 import ReactNativeBlobUtil from 'react-native-blob-util';
 import manifest from '../../fixtures/manifest.json';
 
-// scripts/native-test.sh serves fixtures/generated on this port. The Android emulator reaches the host at 10.0.2.2.
-const HOST = Platform.OS === 'android' ? '10.0.2.2' : 'localhost';
-export const BASE_URL = `http://${HOST}:8099`;
+// scripts/native-test.sh serves fixtures/generated on this port; Android reaches it through `adb reverse`,
+// emulators and USB phones alike.
+export const BASE_URL = 'http://localhost:8099';
 const DIR = `${ReactNativeBlobUtil.fs.dirs.DocumentDir}/fixtures`;
 
 export type FixtureExpect = {

@@ -356,4 +356,14 @@ describe('transcode', () => {
     ).promise;
     expect(Math.abs((await probe(result.uri)).fps - 24)).toBeLessThan(1.5);
   });
+  // The cap is on the output: a 60 fps source at 2x has 120 frames per second to drop from.
+  it('maxFrameRate caps the sped-up output, 60 fps by default', async () => {
+    const at = async (change: (p: EditProject) => void) => {
+      const project = await videoProject('h264_60fps_gop240_4s.mp4', (p) => (p.clips[0].speed = 2), change);
+      const info = await probe((await exportProject(project).promise).uri);
+      return { fps: Math.round(info.fps), seconds: Math.round(info.durationMs / 100) / 10 };
+    };
+    expect(await at(() => {})).toEqual({ fps: 60, seconds: 2 });
+    expect(await at((p) => (p.output.maxFrameRate = 30))).toEqual({ fps: 30, seconds: 2 });
+  });
 });

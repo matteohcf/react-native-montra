@@ -11,6 +11,7 @@ import {
   MIN_FIT_DIMENSION,
   outputDurationMs,
   resolveOutputSettings,
+  frameRateCap,
 } from './model/output';
 import { isPassthroughEligible } from './model/passthrough';
 import type { EditProject } from './model/types';
@@ -164,6 +165,6 @@ export function transcodeRequest(
       isNeutralAdjust(project.clips[0].adjust),
     colorMatrix: adjustMatrix(project.clips[0].adjust),
     speed: project.clips[0].speed ?? 1,
-    maxFrameRate: project.output.maxFrameRate ?? 0,
+    maxFrameRate: frameRateCap(project, info),
   };
 }

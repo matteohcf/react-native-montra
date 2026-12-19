@@ -73,7 +73,10 @@ class Transcoder(private val request: TranscodeRequest, onProgress: (Double) -> 
     val edited = EditedMediaItem.Builder(item)
       .setRemoveAudio(request.muted)
       // A maximum: slower sources keep every frame. FrameDropEffect's default strategy keeps them all at 30 -> 24.
-      .apply { if (request.maxFrameRate > 0) setFrameRate(request.maxFrameRate.roundToInt().coerceAtLeast(1)) }
+      // Frames are dropped before the speed change, so the cap is divided by it to hold on the output.
+      .apply {
+        if (request.maxFrameRate > 0) setFrameRate((request.maxFrameRate / speed).roundToInt().coerceAtLeast(1))
+      }
       .setEffects(Effects(audioProcessors(), videoEffects()))
       .build()
     return Composition.Builder(EditedMediaItemSequence.Builder(edited).build())

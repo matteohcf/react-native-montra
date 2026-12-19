@@ -1,4 +1,8 @@
-import { androidEmulator, androidPlatform } from '@react-native-harness/platform-android';
+import {
+  androidEmulator,
+  androidPlatform,
+  physicalAndroidDevice,
+} from '@react-native-harness/platform-android';
 import { applePlatform, appleSimulator } from '@react-native-harness/platform-apple';
 
 export default {
@@ -13,6 +17,12 @@ export default {
     androidPlatform({
       name: 'android',
       device: androidEmulator(process.env.AVD_NAME ?? 'Medium_Phone'),
+      bundleId: 'com.montra.example',
+    }),
+    // A USB phone, e.g. ANDROID_DEVICE=samsung:SM-G998B; scripts/native-test.sh android-device.
+    androidPlatform({
+      name: 'android-device',
+      device: physicalAndroidDevice(...(process.env.ANDROID_DEVICE ?? ':').split(':')),
       bundleId: 'com.montra.example',
     }),
   ],

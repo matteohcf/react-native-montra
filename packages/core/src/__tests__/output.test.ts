@@ -24,6 +24,19 @@ describe('resolveOutputSettings', () => {
     expect(settings((p) => (p.output.videoBitrate = 2_000_000)).videoBitrate).toBe(2_000_000);
   });
 
+  // Dropped frames need no bits: a 120 fps clip capped at 60 fps keeps the source's bits per frame.
+  it('scales the bitrate down with the frame rate cap', () => {
+    const info120 = { ...videoInfo, fps: 120 };
+    const at = (change: (p: EditProject) => void) => {
+      const p = createVideoProject({ uri: info120.uri, info: info120 });
+      change(p);
+      return resolveOutputSettings(p, info120, computeRenderPlan(p, info120)).videoBitrate;
+    };
+    expect(at(() => {})).toBe(2_000_000);
+    expect(at((p) => (p.clips[0].speed = 2))).toBe(1_000_000);
+    expect(at((p) => (p.output.maxFrameRate = 120))).toBe(4_000_000);
+  });
+
   it('never goes below the floor for tiny outputs', () => {
     expect(settings((p) => (p.output.maxDimension = 64)).videoBitrate).toBe(500_000);
   });

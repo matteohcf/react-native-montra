@@ -17,6 +17,19 @@ export const presets: { social: OutputOptions } = {
   social: { maxDimension: 1920, videoBitrate: 4_500_000, codec: 'h264' },
 };
 
+// Above this most phones cannot play a file back smoothly, and the extra frames only cost bytes.
+export const DEFAULT_MAX_FRAME_RATE = 60;
+
+const contentFrameRate = (project: EditProject, info: MediaInfo) =>
+  (info.fps > 0 ? info.fps : 30) * (project.clips[0].speed ?? 1);
+
+// The output frame rate cap, 0 for none: the requested one, else 60 fps for clips that play faster.
+export function frameRateCap(project: EditProject, info: MediaInfo): number {
+  const requested = project.output.maxFrameRate;
+  if (requested !== undefined) return requested;
+  return contentFrameRate(project, info) > DEFAULT_MAX_FRAME_RATE ? DEFAULT_MAX_FRAME_RATE : 0;
+}
+
 export function resolveOutputSettings(
   project: EditProject,
   info: MediaInfo,
@@ -26,7 +39,10 @@ export function resolveOutputSettings(
   const sourceBitrate = (info.fileSize * 8000) / info.durationMs;
   const areaRatio = (plan.width * plan.height) / (info.uprightWidth * info.uprightHeight);
   // Re-encoding above what the source carries only adds bytes, never quality.
-  const natural = Math.max(MIN_BITRATE, Math.round(sourceBitrate * Math.min(1, areaRatio)));
+  const cap = frameRateCap(project, info);
+  // Dropped frames need no bits.
+  const frameRatio = cap > 0 ? Math.min(1, cap / contentFrameRate(project, info)) : 1;
+  const natural = Math.max(MIN_BITRATE, Math.round(sourceBitrate * Math.min(1, areaRatio) * frameRatio));
   let videoBitrate = output.videoBitrate === undefined ? natural : Math.min(output.videoBitrate, natural);
   if (output.maxFileSize !== undefined) {
     const fit = fileSizeBitrate(project, info, output.maxFileSize);
@@ -53,8 +69,8 @@ export function fitBudget(
   const { videoBitrate } = resolveOutputSettings(project, info, plan);
   // A lower source bitrate scales with the frame: shrinking it would not add bits per pixel.
   if (videoBitrate < fileSizeBitrate(project, info, max)) return {};
-  const sourceFps = (info.fps > 0 ? info.fps : 30) * (project.clips[0].speed ?? 1);
-  const fps = Math.min(sourceFps, project.output.maxFrameRate ?? Infinity);
+  const cap = frameRateCap(project, info);
+  const fps = cap > 0 ? Math.min(contentFrameRate(project, info), cap) : contentFrameRate(project, info);
   const bppAt = (rate: number) => videoBitrate / (plan.width * plan.height * rate);
   if (bppAt(fps) >= MIN_BITS_PER_PIXEL) return {};
   const fit: { maxFrameRate?: number; maxDimension?: number } = {};
