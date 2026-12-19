@@ -408,6 +408,67 @@
       }
     },
     {
+      "file": "img_gradient_48mp.png",
+      "image": true,
+      "expect": {
+        "kind": "image",
+        "width": 8064,
+        "height": 6048,
+        "uprightWidth": 8064,
+        "uprightHeight": 6048,
+        "rotation": 0,
+        "durationMs": 0,
+        "durationToleranceMs": 0,
+        "fps": 0,
+        "hasAudio": false,
+        "isHDR": false,
+        "videoCodec": "",
+        "mimeType": "image/png"
+      }
+    },
+    {
+      "file": "img_gradient_48mp.heic",
+      "unsupported": { "android": "device" },
+      "heicOf": "img_gradient_48mp.png",
+      "image": true,
+      "expect": {
+        "kind": "image",
+        "width": 8064,
+        "height": 6048,
+        "uprightWidth": 8064,
+        "uprightHeight": 6048,
+        "rotation": 0,
+        "durationMs": 0,
+        "durationToleranceMs": 0,
+        "fps": 0,
+        "hasAudio": false,
+        "isHDR": false,
+        "videoCodec": "",
+        "mimeType": "image/heic"
+      }
+    },
+    {
+      "file": "img_gradient_exif6_48mp.heic",
+      "static": true,
+      "unsupported": { "android": "device" },
+      "image": true,
+      "expect": {
+        "kind": "image",
+        "width": 8064,
+        "height": 6048,
+        "uprightWidth": 6048,
+        "uprightHeight": 8064,
+        "rotation": 90,
+        "durationMs": 0,
+        "durationToleranceMs": 0,
+        "fps": 0,
+        "hasAudio": false,
+        "isHDR": false,
+        "videoCodec": "",
+        "mimeType": "image/heic"
+      }
+    },
+    {
       "file": "img_48mp.jpg",
       "image": true,
       "expect": {

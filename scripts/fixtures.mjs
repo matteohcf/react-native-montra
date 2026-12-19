@@ -99,6 +99,17 @@ const recipes = {
   'img_16bit_600x400.png': [...smallQuadrants, '-pix_fmt', 'rgb48be', '-frames:v', '1'],
   'img_gray_600x400.jpg': [...smallQuadrants, '-pix_fmt', 'gray', '-frames:v', '1', '-q:v', '2'],
   'img_anim_200x200.gif': ['-f', 'lavfi', '-i', 'testsrc2=size=200x200:rate=3', '-t', '1'],
+  // Red follows x and green follows y, so any misplaced tile shows. sips stores it as a grid HEIC.
+  'img_gradient_48mp.png': [
+    '-f',
+    'lavfi',
+    '-i',
+    'color=c=black:s=8064x6048,format=rgb24',
+    '-vf',
+    "geq=r='X*255/W':g='Y*255/H':b=128",
+    '-frames:v',
+    '1',
+  ],
   'img_48mp.jpg': ['-f', 'lavfi', '-i', 'testsrc2=size=8000x6000:rate=1', '-frames:v', '1', '-q:v', '4'],
   'quadrants_1280x720_3s.mp4': quadrants,
   'quadrants_rot90_3s.mp4': quadrants,

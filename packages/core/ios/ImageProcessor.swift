@@ -30,6 +30,32 @@ enum ImageProcessor {
     }
   }
 
+  // Upright, at maxPixelSize on the longest side, with its origin at zero.
+  private static func decode(_ source: CGImageSource, maxPixelSize: Int, longest: Int) throws -> CIImage {
+    if maxPixelSize < longest {
+      let options: [CFString: Any] = [
+        kCGImageSourceCreateThumbnailFromImageAlways: true,
+        kCGImageSourceCreateThumbnailWithTransform: true,
+        kCGImageSourceShouldCacheImmediately: true,
+        kCGImageSourceThumbnailMaxPixelSize: maxPixelSize,
+      ]
+      guard let thumbnail = CGImageSourceCreateThumbnailAtIndex(source, 0, options as CFDictionary) else {
+        throw montraError(.unsupportedFormat, "cannot decode image")
+      }
+      return CIImage(cgImage: thumbnail)
+    }
+    // At full size the thumbnail path scrambles the tiles of a rotated grid HEIC (an iPhone photo
+    // taken upright), so decode as stored and orient here.
+    guard let full = CGImageSourceCreateImageAtIndex(
+      source, 0, [kCGImageSourceShouldCacheImmediately: true] as CFDictionary)
+    else { throw montraError(.unsupportedFormat, "cannot decode image") }
+    let properties = CGImageSourceCopyPropertiesAtIndex(source, 0, nil) as? [CFString: Any]
+    let raw = properties?[kCGImagePropertyOrientation] as? UInt32 ?? 1
+    let oriented = CIImage(cgImage: full).oriented(CGImagePropertyOrientation(rawValue: raw) ?? .up)
+    return oriented.transformed(
+      by: CGAffineTransform(translationX: -oriented.extent.origin.x, y: -oriented.extent.origin.y))
+  }
+
   private static func runUnwrapped(_ request: ImageRequest) async throws -> ImageResult {
     guard writableFormats.contains(request.format) else {
       throw montraError(.unsupportedOutputFormat, "this device cannot encode \(request.format.stringValue)")
@@ -43,21 +69,14 @@ enum ImageProcessor {
     let quarter = request.rotation == 90 || request.rotation == 270
     let scale = request.width / (quarter ? request.cropHeight : request.cropWidth)
     let longest = max(info.uprightWidth, info.uprightHeight)
-    let options: [CFString: Any] = [
-      kCGImageSourceCreateThumbnailFromImageAlways: true,
-      kCGImageSourceCreateThumbnailWithTransform: true,
-      kCGImageSourceShouldCacheImmediately: true,
-      kCGImageSourceThumbnailMaxPixelSize: Int(min(longest, (longest * scale).rounded(.up))),
-    ]
-    guard let decoded = CGImageSourceCreateThumbnailAtIndex(image.source, 0, options as CFDictionary) else {
-      throw montraError(.unsupportedFormat, "cannot decode image")
-    }
+    let decoded = try decode(
+      image.source, maxPixelSize: Int(min(longest, (longest * scale).rounded(.up))), longest: Int(longest))
 
-    let fx = Double(decoded.width) / info.uprightWidth
-    let fy = Double(decoded.height) / info.uprightHeight
+    let fx = Double(decoded.extent.width) / info.uprightWidth
+    let fy = Double(decoded.extent.height) / info.uprightHeight
     let size = CGSize(width: request.width, height: request.height)
     var output = Framing.apply(
-      CIImage(cgImage: decoded),
+      decoded,
       crop: CGRect(
         x: request.cropX * fx, y: request.cropY * fy, width: request.cropWidth * fx, height: request.cropHeight * fy),
       rotation: request.rotation, flipH: request.flipH, flipV: request.flipV, size: size,

@@ -66,6 +66,32 @@ describe('image', () => {
     expect(await quadrantsOfFile(result.uri)).toEqual(transformQuadrants(top, t));
   });
 
+  it('image: a full size 48 MP grid photo keeps every tile in place', async () => {
+    // Red follows the stored x and green the stored y; held upright (EXIF 6) they turn a quarter.
+    const cases = [
+      { file: 'img_gradient_48mp.heic', size: [8064, 6048], at: (x: number, y: number) => [x, y] },
+      { file: 'img_gradient_exif6_48mp.heic', size: [6048, 8064], at: (x: number, y: number) => [y, 1 - x] },
+    ];
+    const points: [number, number][] = [0.1, 0.5, 0.9].flatMap((y) =>
+      [0.1, 0.5, 0.9].map((x) => [x, y] as [number, number]),
+    );
+    for (const { file, size, at } of cases) {
+      const { result } = await run(await imageProject(file));
+      expect([file, result.width, result.height]).toEqual([file, ...size]);
+      // Shrunk through the thumbnail decoder, which reads the saved file correctly, to check it in JS.
+      const small = await processImage({
+        ...createImageProject({ uri: result.uri }),
+        output: { maxDimension: 400, format: 'jpeg' },
+      });
+      const got = await pixelsOfFile(small.uri, points);
+      const off = points.filter(([x, y], i) => {
+        const [r, g] = at(x, y);
+        return !near(got[i]!, [r! * 255, g! * 255, 128], 16);
+      });
+      expect([file, off]).toEqual([file, []]);
+    }
+  });
+
   it('image: exif 6 crop', async () => {
     const { result } = await run(
       await imageProject('img_quadrants_exif6.jpg', crop({ x: 0, y: 0, width: 0.5, height: 1 })),
