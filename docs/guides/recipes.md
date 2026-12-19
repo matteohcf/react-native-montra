@@ -205,6 +205,24 @@ const tools = [
 - **Format** (photos): `createFormatTool({ formats: ['jpeg', 'png'], quality: false })`. Formats the device can't write are dropped. The saved format is `output.format` until the user picks one, JPEG by default, so set it when you leave JPEG out.
 - **No tool at all:** leave it out of `tools`. `videoTools` and `imageTools` are the full sets.
 
+## In a modal
+
+Closing a `Modal` by clearing the source would remove the editor at once, so the modal slides away empty: white unless `backdropColor` says otherwise. Keep the last source while it closes. On iOS the modal keeps its content until the slide ends; on Android it drops it first, so match the backdrop to the editor.
+
+```tsx
+function EditorModal({ source, onDone, onCancel }: Props) {
+  const [shown, setShown] = useState(source);
+  if (source && source !== shown) setShown(source);
+  return (
+    <Modal visible={!!source} animationType="slide" backdropColor="#000000" onRequestClose={onCancel}>
+      <GestureHandlerRootView style={{ flex: 1 }}>
+        {shown && <VideoEditor source={shown} handleBack={false} onDone={onDone} onCancel={onCancel} />}
+      </GestureHandlerRootView>
+    </Modal>
+  );
+}
+```
+
 ## Your language
 
 Montra ships 29 languages and picks the device language by itself: en, it, es, fr, de, pt, nl, pl, tr, ja, ko, zh-Hans, zh-Hant, ar, he, hi, ru, uk, sv, da, nb, fi, cs, el, ro, hu, id, th, vi. A regional tag picks the closest one (`pt-BR` → `pt`, `zh-TW` → `zh-Hant`); an unknown one picks English.
