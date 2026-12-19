@@ -73,7 +73,7 @@ export function AspectRatioPicker({
 }
 
 const styles = StyleSheet.create({
-  row: { flexDirection: 'row', justifyContent: 'space-between' },
-  chip: { minWidth: 52, height: 60, alignItems: 'center', justifyContent: 'center', gap: 6 },
+  row: { flexDirection: 'row' },
+  chip: { flex: 1, minWidth: 52, height: 60, alignItems: 'center', justifyContent: 'center', gap: 6 },
   boxSlot: { width: 26, height: 26, alignItems: 'center', justifyContent: 'center' },
 });
