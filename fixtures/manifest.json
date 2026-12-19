@@ -207,6 +207,7 @@
     },
     {
       "file": "h264_4k_noise_keyframe.mp4",
+      "unsupported": { "android": "device" },
       "expect": {
         "width": 3840,
         "height": 2160,
@@ -693,6 +694,21 @@
         "isHDR": false,
         "fps": 30,
         "durationMs": 2000,
+        "durationToleranceMs": 100
+      }
+    },
+    {
+      "file": "phone_prores.mov",
+      "unsupported": { "android": "always" },
+      "expect": {
+        "width": 1280,
+        "height": 720,
+        "rotation": 0,
+        "videoCodec": "prores",
+        "hasAudio": true,
+        "isHDR": false,
+        "fps": 30,
+        "durationMs": 1000,
         "durationToleranceMs": 100
       }
     },

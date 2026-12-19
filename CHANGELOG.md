@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Probe: a video the phone has no decoder for (an iPhone ProRes clip on Android) fails with "no decoder for video/… on this device" instead of a null pointer message. On iOS every ProRes flavor reports `prores`, not its FourCC.
 - Adjust and Straighten: a drag whose first move left the value unchanged no longer slips past the history, so Undo lights up and closing the editor asks before dropping the edit.
 - Crop: with few aspect ratios the chips share the row evenly instead of sitting at its far ends.
 - Carousel: reordering is smooth. The thumbnails making room no longer crawl behind the finger, the lifted one stays on top on Android, and a drop no longer flashes the strip one slot off for a frame. Screen readers read the items in the order shown.

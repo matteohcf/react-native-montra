@@ -35,6 +35,7 @@ object Probe {
       audioIndex?.let { ensureAudioDecoder(extractor.getTrackFormat(it)) }
       val hasAudio = audioIndex != null
       val format = extractor.getTrackFormat(videoIndex)
+      ensureVideoDecoder(format)
 
       val containerUs = retriever.extractMetadata(MediaMetadataRetriever.METADATA_KEY_DURATION)?.toLongOrNull()
         ?.times(1000) ?: format.longOrNull(MediaFormat.KEY_DURATION) ?: 0L
@@ -141,6 +142,20 @@ object Probe {
       )
     }
   }.getOrNull()
+
+  // By MIME only: size limits differ per decoder and are handled where frames are decoded.
+  // Without a decoder (ProRes) the extractor may also leave the size out, which would fail later with no hint.
+  private fun ensureVideoDecoder(format: MediaFormat) {
+    val mime = format.getString(MediaFormat.KEY_MIME) ?: ""
+    // Dolby Vision plays through its HEVC/AVC base layer when no DV decoder exists.
+    val decodable = mime == MimeTypes.VIDEO_DOLBY_VISION ||
+      MediaCodecList(MediaCodecList.REGULAR_CODECS).codecInfos.any { info ->
+        !info.isEncoder && info.supportedTypes.any { it.equals(mime, ignoreCase = true) }
+      }
+    if (!decodable || !format.containsKey(MediaFormat.KEY_WIDTH) || !format.containsKey(MediaFormat.KEY_HEIGHT)) {
+      throw MontraException(UNSUPPORTED_FORMAT, "no decoder for $mime on this device")
+    }
+  }
 
   // Media3 decodes audio with the platform codecs only. Audio none of them reads (ALAC, AC-3 on most phones)
   // would otherwise fail at export, after the user has edited the clip.

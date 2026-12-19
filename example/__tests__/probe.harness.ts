@@ -1,3 +1,4 @@
+import { Platform } from 'react-native';
 import { describe, expect, it } from 'react-native-harness';
 import { MontraError, probe, type MontraErrorCode } from '@react-native-montra/core';
 import { ensureFixture, fixturePath, fixtures, fixtureUri, unsupportedHere } from './support/fixtures';
@@ -44,6 +45,13 @@ describe('probe', () => {
     await ensureFixture('video con spazio è.mp4');
     const info = await probe(`file://${fixturePath('video con spazio è.mp4')}`);
     expect(info.durationMs).toBeGreaterThan(0);
+  });
+
+  it('probe: a codec the device cannot decode is named in the error', async () => {
+    if (Platform.OS !== 'android') return;
+    const error = await probe(await ensureFixture('phone_prores.mov')).catch((e: unknown) => e);
+    expect(error).toBeInstanceOf(MontraError);
+    expect((error as MontraError).message).toContain('no decoder for video/');
   });
 
   it('probe: missing file', async () => {

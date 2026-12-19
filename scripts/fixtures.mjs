@@ -339,6 +339,21 @@ const recipes = {
     ...aac,
   ],
   'phone_pcm.mov': [...video('1280x720'), ...tone, '-t', '2', ...h264, '-c:a', 'pcm_s16le', '-ac', '2'],
+  // iPhone ProRes recordings: Android has no ProRes decoder, and its extractor leaves the size out.
+  'phone_prores.mov': [
+    ...video('1280x720'),
+    ...tone,
+    '-t',
+    '1',
+    '-c:v',
+    'prores_ks',
+    '-profile:v',
+    '3',
+    '-c:a',
+    'pcm_s16le',
+    '-ac',
+    '2',
+  ],
   'phone_alac.mov': [...video('1280x720'), ...tone, '-t', '2', ...h264, '-c:a', 'alac', '-ac', '2'],
   'phone_opus.mp4': [
     ...video('1280x720'),

@@ -210,14 +210,14 @@ export function Demo({ initialRoute = 'home' }: { initialRoute?: DemoRoute }) {
               source={pick.uri}
               onDone={done}
               onCancel={back}
-              onError={(e) => Alert.alert('Export failed', e.message)}
+              onError={(e) => Alert.alert('Editor error', e.message)}
             />
           ) : (
             <ImageEditor
               source={pick.uri}
               onDone={done}
               onCancel={back}
-              onError={(e) => Alert.alert('Export failed', e.message)}
+              onError={(e) => Alert.alert('Editor error', e.message)}
             />
           )}
         </MontraThemeProvider>

@@ -97,7 +97,9 @@ enum Probe {
     switch CMFormatDescriptionGetMediaSubType(format) {
     case kCMVideoCodecType_H264: return "h264"
     case kCMVideoCodecType_HEVC, kCMVideoCodecType_HEVCWithAlpha: return "hevc"
-    case kCMVideoCodecType_AppleProRes422, kCMVideoCodecType_AppleProRes4444: return "prores"
+    case kCMVideoCodecType_AppleProRes422, kCMVideoCodecType_AppleProRes422HQ, kCMVideoCodecType_AppleProRes422LT,
+      kCMVideoCodecType_AppleProRes422Proxy, kCMVideoCodecType_AppleProRes4444, kCMVideoCodecType_AppleProRes4444XQ:
+      return "prores"
     case kCMVideoCodecType_MPEG4Video: return "mpeg4"
     case kCMVideoCodecType_VP9: return "vp9"
     case kCMVideoCodecType_AV1: return "av1"
