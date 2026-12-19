@@ -175,9 +175,9 @@ describe('ui', () => {
     expect(f.width).toBeCloseTo(0.5 * 320 - 4, 0);
     expect(f.height).toBeCloseTo(0.5 * 180 - 4, 0);
     // The centred crop of the quadrant frame still shows all four quadrants, undimmed. Skipped on the Android 15
-    // emulator, which sometimes does not composite a paused video under animated overlays:
-    // https://github.com/matteohcf/react-native-montra/issues/1
-    if (Platform.OS === 'android' && Platform.Version === 35) return;
+    // emulator, which sometimes does not composite a paused video under animated overlays (a Galaxy S21 on
+    // Android 15 does): https://github.com/matteohcf/react-native-montra/issues/1
+    if (Platform.OS === 'android' && Platform.Version === 35 && /sdk_gphone/.test(Platform.constants.Model)) return;
     expect(await eventually(() => screenQuadrants(inner!), SOURCE)).toEqual(SOURCE);
   });
 
