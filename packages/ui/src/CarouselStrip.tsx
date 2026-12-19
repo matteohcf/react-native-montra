@@ -1,4 +1,4 @@
-import { useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { GestureDetector } from 'react-native-gesture-handler';
 import Animated, {
   useAnimatedReaction,
@@ -55,13 +55,9 @@ export function Strip({
   const dragging = lifted !== '';
   const dragKey = useSharedValue('');
   const dragX = useSharedValue(0);
-  // Slots render in a stable order and are moved into place by key: a drop updates these on the UI thread in one
-  // frame, and the reorder that follows changes no layout, so nothing flashes at the old order.
-  const id = useId();
+  // Slots are stacked at the origin and placed by key: a drop updates these on the UI thread in one frame, and the
+  // reorder that follows changes no layout, so nothing flashes at the old order.
   const keys = items.map((item) => item.key);
-  const [laidOut, setLaidOut] = useState(keys);
-  const order = [...laidOut.filter((k) => keys.includes(k)), ...keys.filter((k) => !laidOut.includes(k))];
-  if (order.join() !== laidOut.join()) setLaidOut(order);
   const positions = useSharedValue<Record<string, number>>({});
   useLayoutEffect(() => {
     positions.set(Object.fromEntries(keys.map((k, i) => [k, i])));
@@ -105,18 +101,14 @@ export function Strip({
         scrollEnabled={!dragging}
         contentContainerStyle={[styles.strip, { paddingHorizontal: theme.spacing }]}
       >
-        {/* Laid out in a stable order (see above); screen readers follow the shown one. */}
-        <View style={styles.row} experimental_accessibilityOrder={keys.map((k) => `${id}-${k}`)}>
-          {order.map((key, slot) => {
-            const i = keys.indexOf(key);
-            const item = items[i]!;
+        <View style={{ width: total * STEP - 8, height: THUMB }}>
+          {items.map((item, i) => {
+            const key = item.key;
             return (
               <ReorderSlot
                 key={key}
-                nativeID={`${id}-${key}`}
                 itemKey={key}
                 index={i}
-                slot={slot}
                 count={total}
                 positions={positions}
                 dragKey={dragKey}
@@ -200,12 +192,9 @@ export function Strip({
 const STEP = THUMB + 8;
 
 // A thumbnail slot that lifts after a long press and drops into a new position; the others make room.
-// slot is where it is laid out, positions[itemKey] where it shows.
 function ReorderSlot({
-  nativeID,
   itemKey,
   index,
-  slot,
   count,
   positions,
   dragKey,
@@ -215,10 +204,8 @@ function ReorderSlot({
   onDrop,
   children,
 }: {
-  nativeID: string;
   itemKey: string;
   index: number;
-  slot: number;
   count: number;
   positions: SharedValue<Record<string, number>>;
   dragKey: SharedValue<string>;
@@ -280,7 +267,7 @@ function ReorderSlot({
     },
   );
   const style = useAnimatedStyle(() => {
-    const base = (position() - slot) * STEP;
+    const base = position() * STEP;
     return dragKey.value === itemKey
       ? { transform: [{ translateX: base + dragX.value }, { scale: 1.1 }] }
       : { transform: [{ translateX: base + shift.value }, { scale: 1 }] };
@@ -288,9 +275,7 @@ function ReorderSlot({
   return (
     <GestureDetector gesture={pan}>
       {/* zIndex from React: Android only reorders drawing on a render, so an animated one lags behind. */}
-      <Animated.View nativeID={nativeID} style={[styles.thumbSlot, { zIndex: lifted ? 2 : 0 }, style]}>
-        {children}
-      </Animated.View>
+      <Animated.View style={[styles.thumbSlot, { zIndex: lifted ? 2 : 0 }, style]}>{children}</Animated.View>
     </GestureDetector>
   );
 }
@@ -348,8 +333,7 @@ export function useVideoThumbs(items: Item[]): Record<string, string> {
 const styles = StyleSheet.create({
   header: { marginBottom: 8 },
   strip: { paddingTop: 8 },
-  row: { flexDirection: 'row', gap: 8 },
-  thumbSlot: { width: THUMB, height: THUMB },
+  thumbSlot: { position: 'absolute', left: 0, top: 0, width: THUMB, height: THUMB },
   thumb: { width: THUMB, height: THUMB, borderWidth: 2, overflow: 'hidden' },
   undoBar: {
     flexDirection: 'row',
