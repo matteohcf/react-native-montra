@@ -87,6 +87,7 @@ Free crop. EXIF orientation is applied, and the metadata is stripped.
 ## Post video
 
 - `maxDurationMs`: a longer source opens trimmed to its first 30 s. No handle, nudge or `setTrim` gets past it. The length bubble turns red at the limit.
+  The saved file can run a few tens of milliseconds past it (the last frame and the last audio packet are whole), so a server check needs a small tolerance: a 30 s clip at 2× measured 30.03 s.
 - `crop.aspectRatios`: the chips offered.
 - `exportOptions`: the upload size.
 - `cover`: the frame chosen in the Cover tool, taken from the exported file.

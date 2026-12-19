@@ -15,7 +15,14 @@ import { customSlots, customTheme } from './CustomUI';
 import { ensureFixture } from './fixtures';
 import { Gallery, type GalleryPick } from './Gallery';
 
-type Result = { title: string; width: number; height: number; fileSize: number; preview?: string };
+type Result = {
+  title: string;
+  width: number;
+  height: number;
+  fileSize: number;
+  durationMs?: number;
+  preview?: string;
+};
 type Done = (value: ImageResult | VideoEditorResult | CarouselItemResult[]) => void;
 type Recipe = {
   title: string;
@@ -198,6 +205,7 @@ export function Demo({ initialRoute = 'home' }: { initialRoute?: DemoRoute }) {
         width: value.width,
         height: value.height,
         fileSize: value.fileSize,
+        durationMs: 'durationMs' in value ? value.durationMs : undefined,
         preview: 'format' in value ? value.uri : value.cover?.uri,
       });
       setGallery(undefined);
@@ -239,6 +247,7 @@ export function Demo({ initialRoute = 'home' }: { initialRoute?: DemoRoute }) {
                 width: value.width,
                 height: value.height,
                 fileSize: value.fileSize,
+                durationMs: 'durationMs' in value ? value.durationMs : undefined,
                 preview: 'format' in value ? value.uri : cover,
               });
               home();
@@ -294,6 +303,7 @@ export function Demo({ initialRoute = 'home' }: { initialRoute?: DemoRoute }) {
         <View style={styles.result}>
           <Text style={styles.text}>
             {result.title} · {result.width}×{result.height} · {Math.round(result.fileSize / 1024)} KB
+            {result.durationMs !== undefined && ` · ${(result.durationMs / 1000).toFixed(2)} s`}
           </Text>
           {result.preview && (
             <Image source={{ uri: result.preview }} style={styles.preview} resizeMode="contain" />
