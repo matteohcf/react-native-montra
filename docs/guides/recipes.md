@@ -176,6 +176,35 @@ The photo editor and `ImageCropper` behave like the system photo apps:
 
 <img src="../assets/photos/straighten.png" width="240" alt="Straighten"> <img src="../assets/photos/pinch.png" width="240" alt="Pinch"> <img src="../assets/filters/mono.png" width="240" alt="Filters"> <img src="../assets/adjust/photo.png" width="240" alt="Adjust a photo"> <img src="../assets/adjust/video.png" width="240" alt="Adjust a video"> <img src="../assets/straighten/video.png" width="240" alt="Straighten a video">
 
+## Fewer options
+
+Pass `tools` to choose the tools and their order. Each tool with choices has a factory to trim them; the plain `adjustTool`, `filtersTool`, `speedTool` and `formatTool` offer everything.
+
+```tsx
+import {
+  VideoEditor,
+  trimTool,
+  createCropTool,
+  createSpeedTool,
+  createFiltersTool,
+  createAdjustTool,
+} from '@react-native-montra/ui';
+
+// Created once, outside render: a new tool each render remounts its panel.
+const tools = [
+  trimTool,
+  createSpeedTool({ speeds: [0.5, 2] }), // 1x is always added
+  createCropTool({ aspectRatios: [{ label: '1:1', value: 1 }, { label: '9:16', value: 9 / 16 }] }),
+  createFiltersTool({ filters: ['mono', 'vivid'] }), // Original is always first
+  createAdjustTool({ controls: ['brightness'] }),
+];
+
+<VideoEditor source={uri} tools={tools} onDone={save} />;
+```
+
+- **Format** (photos): `createFormatTool({ formats: ['jpeg', 'png'], quality: false })`. Formats the device can't write are dropped. The saved format is `output.format` until the user picks one, JPEG by default, so set it when you leave JPEG out.
+- **No tool at all:** leave it out of `tools`. `videoTools` and `imageTools` are the full sets.
+
 ## Your language
 
 Montra ships 29 languages and picks the device language by itself: en, it, es, fr, de, pt, nl, pl, tr, ja, ko, zh-Hans, zh-Hant, ar, he, hi, ru, uk, sv, da, nb, fi, cs, el, ro, hu, id, th, vi. A regional tag picks the closest one (`pt-BR` → `pt`, `zh-TW` → `zh-Hant`); an unknown one picks English.

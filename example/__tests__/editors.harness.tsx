@@ -20,6 +20,10 @@ import {
   ImageEditor,
   VideoEditor,
   videoTools,
+  createAdjustTool,
+  createFiltersTool,
+  createFormatTool,
+  createSpeedTool,
   type EditorTool,
   defaultStrings,
   type ImageCropperHandle,
@@ -875,6 +879,55 @@ describe('editors', () => {
     );
     await waitFor(() => propsBelow(container!, (p) => p.accessibilityLabel === 'Format JPEG'), 10_000);
     expect(() => propsBelow(container!, (p) => p.accessibilityLabel === 'Format PNG')).toThrow();
+  });
+
+  it('ui: tool factories offer only the configured options', async () => {
+    const has = (c: Measurable | null, label: string) =>
+      hostPropsBelow(c!, (p) => p.accessibilityLabel === label).length > 0;
+    const video = await ensureFixture(QUADRANTS);
+    const tools = [
+      createSpeedTool({ speeds: [2] }),
+      createFiltersTool({ filters: ['mono'] }),
+      createAdjustTool({ controls: ['contrast'] }),
+    ];
+    for (const tool of ['speed', 'filters', 'adjust'] as const) {
+      let container: Measurable | null = null;
+      await render(
+        <Screen onRef={(v) => void (container = v)}>
+          <VideoEditor source={video} tools={tools} initialTool={tool} onDone={() => {}} />
+        </Screen>,
+      );
+      const [shown, hidden] = {
+        speed: [['Speed 1×', 'Speed 2×'], ['Speed 4×']],
+        filters: [['Original', 'Mono'], ['Vivid']],
+        adjust: [['Contrast'], ['Brightness']],
+      }[tool];
+      await waitFor(() => has(container, shown[0]) || undefined, 15_000);
+      expect({
+        shown: shown.map((l) => has(container, l)),
+        hidden: hidden.map((l) => has(container, l)),
+      }).toEqual({
+        shown: shown.map(() => true),
+        hidden: hidden.map(() => false),
+      });
+    }
+    const image = await ensureFixture('img_quadrants_1200x800.jpg');
+    let container: Measurable | null = null;
+    await render(
+      <Screen onRef={(v) => void (container = v)}>
+        <ImageEditor
+          source={image}
+          tools={[createFormatTool({ formats: ['jpeg'], quality: false })]}
+          initialTool="format"
+          onDone={() => {}}
+        />
+      </Screen>,
+    );
+    await waitFor(() => has(container, 'Format JPEG') || undefined, 10_000);
+    expect({ png: has(container, 'Format PNG'), quality: has(container, 'Quality') }).toEqual({
+      png: false,
+      quality: false,
+    });
   });
 
   it('ui: image editor locked crop opens without picker', async () => {

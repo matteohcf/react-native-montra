@@ -1,16 +1,24 @@
-import { adjustTool } from './adjust';
+import { adjustTool, createAdjustTool, type AdjustConfig } from './adjust';
 import { coverTool } from './cover';
 import { createCropTool, cropTool, resolveCropConfig, type CropConfig } from './crop';
-import { filtersTool } from './filters';
-import { formatTool } from './format';
+import { createFiltersTool, filtersTool, type FiltersConfig } from './filters';
+import { createFormatTool, formatTool, type FormatConfig } from './format';
 import { rotateTool } from './rotate';
 import { soundTool } from './sound';
-import { speedTool } from './speed';
+import { createSpeedTool, speedTool, type SpeedConfig } from './speed';
 import { trimTool } from './trim';
 import type { EditorTool } from './types';
 
 export {
   adjustTool,
+  createAdjustTool,
+  type AdjustConfig,
+  createFiltersTool,
+  type FiltersConfig,
+  createFormatTool,
+  type FormatConfig,
+  createSpeedTool,
+  type SpeedConfig,
   createCropTool,
   resolveCropConfig,
   type CropConfig,

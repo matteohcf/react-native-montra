@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- `createAdjustTool`, `createFiltersTool`, `createSpeedTool` and `createFormatTool` choose which sliders, filters, speeds and formats a tool offers.
 - Videos that play faster than 60 fps (a 120 fps source, or 30 fps at 4x) export at 60 fps unless `maxFrameRate` says otherwise, with the bitrate scaled to the frames kept. A 4K120 clip at 2x came out as 240 fps H.264, beyond what most phones can play.
 - Android: `maxFrameRate` holds on sped-up clips; the output had the cap times the speed.
 - iOS: HDR video is shown tone-mapped in the preview, like the default export. It looked blown out, and the first adjustment changed its brightness.

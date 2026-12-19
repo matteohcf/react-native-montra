@@ -3,12 +3,20 @@ import { Text } from '../text';
 import { capabilities, resolveImageOutput, type ImageFormat } from '@react-native-montra/core';
 import { Icon } from '../icons';
 import { useMontraTheme, useStrings } from '../theme';
+import { pickFormats } from './options';
 import type { EditorTool, ToolProps } from './types';
+
+export type FormatConfig = {
+  // The formats offered, among those the device can write; default all of them.
+  formats?: ImageFormat[];
+  // Hide the quality stepper; the output keeps project.output.quality or the default.
+  quality?: boolean;
+};
 
 const LABELS: Record<ImageFormat, string> = { jpeg: 'JPEG', png: 'PNG', heic: 'HEIC', webp: 'WebP' };
 const LOSSY: ImageFormat[] = ['jpeg', 'heic', 'webp'];
 
-function FormatPanel({ editor, info }: ToolProps) {
+function FormatPanel({ editor, info, config }: ToolProps & { config: FormatConfig }) {
   const theme = useMontraTheme();
   const strings = useStrings();
   const resolved = resolveImageOutput(editor.project, info.mimeType, capabilities().imageFormats);
@@ -21,8 +29,8 @@ function FormatPanel({ editor, info }: ToolProps) {
   return (
     <View style={styles.column}>
       <View style={styles.row}>
-        {capabilities()
-          .imageFormats.filter((f) => f !== 'png' || !fixedAndCapped)
+        {pickFormats(config.formats, capabilities().imageFormats)
+          .filter((f) => f !== 'png' || !fixedAndCapped)
           .map((f) => {
             const selected = f === format;
             return (
@@ -53,7 +61,7 @@ function FormatPanel({ editor, info }: ToolProps) {
             );
           })}
       </View>
-      {LOSSY.includes(format) && (
+      {config.quality !== false && LOSSY.includes(format) && (
         <View
           style={styles.quality}
           accessible
@@ -80,13 +88,17 @@ function FormatPanel({ editor, info }: ToolProps) {
   );
 }
 
-export const formatTool: EditorTool = {
-  id: 'format',
-  label: 'Format',
-  icon: 'format',
-  kinds: ['image'],
-  Panel: FormatPanel,
-};
+export function createFormatTool(config: FormatConfig = {}): EditorTool {
+  return {
+    id: 'format',
+    label: 'Format',
+    icon: 'format',
+    kinds: ['image'],
+    Panel: (props) => <FormatPanel {...props} config={config} />,
+  };
+}
+
+export const formatTool = createFormatTool();
 
 const styles = StyleSheet.create({
   column: { gap: 12 },

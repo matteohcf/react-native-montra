@@ -4,20 +4,24 @@ import { Text } from '../text';
 import type { Adjust } from '@react-native-montra/core';
 import { RulerDial } from '../RulerDial';
 import { useMontraTheme, useStrings } from '../theme';
+import { pickAdjustKeys } from './options';
 import type { EditorTool, ToolProps } from './types';
 
-const KEYS: (keyof Adjust)[] = ['brightness', 'contrast', 'saturation', 'warmth'];
+export type AdjustConfig = {
+  // The sliders offered, in this order; default all four.
+  controls?: (keyof Adjust)[];
+};
 
-function AdjustPanel({ editor }: ToolProps) {
+function AdjustPanel({ editor, keys }: ToolProps & { keys: (keyof Adjust)[] }) {
   const theme = useMontraTheme();
   const strings = useStrings();
-  const [key, setKey] = useState<keyof Adjust>('brightness');
+  const [key, setKey] = useState<keyof Adjust>(keys[0] ?? 'brightness');
   const adjust = editor.project.clips[0].adjust ?? {};
   const percent = (k: keyof Adjust) => Math.round((adjust[k] ?? 0) * 100);
   return (
     <View style={styles.root}>
       <View style={styles.row}>
-        {KEYS.map((k) => {
+        {keys.map((k) => {
           const selected = k === key;
           const value = percent(k);
           const color = selected ? theme.colors.accent : theme.colors.text;
@@ -56,13 +60,18 @@ function AdjustPanel({ editor }: ToolProps) {
   );
 }
 
-export const adjustTool: EditorTool = {
-  id: 'adjust',
-  label: 'Adjust',
-  icon: 'adjust',
-  kinds: ['video', 'image'],
-  Panel: AdjustPanel,
-};
+export function createAdjustTool(config: AdjustConfig = {}): EditorTool {
+  const keys = pickAdjustKeys(config.controls);
+  return {
+    id: 'adjust',
+    label: 'Adjust',
+    icon: 'adjust',
+    kinds: ['video', 'image'],
+    Panel: (props) => <AdjustPanel {...props} keys={keys} />,
+  };
+}
+
+export const adjustTool = createAdjustTool();
 
 const styles = StyleSheet.create({
   root: { gap: 16 },

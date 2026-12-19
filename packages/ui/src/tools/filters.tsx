@@ -5,8 +5,14 @@ import { Text } from '../text';
 import { useMontraTheme, useStrings } from '../theme';
 import { useAdjustedImage } from '../useAdjustedImage';
 import type { Strings } from '../strings';
-import { filterPresets, presetOf, type FilterId } from './presets';
+import { pickFilters } from './options';
+import { presetOf, type FilterId } from './presets';
 import type { EditorTool, ToolProps } from './types';
+
+export type FiltersConfig = {
+  // The filters offered, in this order; Original is always first. Default all.
+  filters?: FilterId[];
+};
 
 const NAME: Record<FilterId, keyof Strings> = {
   original: 'filterOriginal',
@@ -98,7 +104,12 @@ function Tile({
   );
 }
 
-function FiltersPanel({ editor, info, uri }: ToolProps) {
+function FiltersPanel({
+  editor,
+  info,
+  uri,
+  presets,
+}: ToolProps & { presets: ReturnType<typeof pickFilters> }) {
   const strings = useStrings();
   const clip = editor.project.clips[0];
   // The frame where the clip starts when the panel opens; later trims don't re-render the tiles.
@@ -107,7 +118,7 @@ function FiltersPanel({ editor, info, uri }: ToolProps) {
   const current = presetOf(clip.adjust);
   return (
     <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.row}>
-      {filterPresets.map((p) => (
+      {presets.map((p) => (
         <Tile
           key={p.id}
           base={base}
@@ -121,13 +132,18 @@ function FiltersPanel({ editor, info, uri }: ToolProps) {
   );
 }
 
-export const filtersTool: EditorTool = {
-  id: 'filters',
-  label: 'Filters',
-  icon: 'filters',
-  kinds: ['video', 'image'],
-  Panel: FiltersPanel,
-};
+export function createFiltersTool(config: FiltersConfig = {}): EditorTool {
+  const presets = pickFilters(config.filters);
+  return {
+    id: 'filters',
+    label: 'Filters',
+    icon: 'filters',
+    kinds: ['video', 'image'],
+    Panel: (props) => <FiltersPanel {...props} presets={presets} />,
+  };
+}
+
+export const filtersTool = createFiltersTool();
 
 const styles = StyleSheet.create({
   row: { gap: 10, paddingHorizontal: 4 },
