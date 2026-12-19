@@ -13,6 +13,7 @@ import {
 } from '@react-native-montra/ui';
 import { customSlots, customTheme } from './CustomUI';
 import { ensureFixture } from './fixtures';
+import { Gallery, type GalleryPick } from './Gallery';
 
 type Result = { title: string; width: number; height: number; fileSize: number; preview?: string };
 type Done = (value: ImageResult | VideoEditorResult | CarouselItemResult[]) => void;
@@ -168,6 +169,7 @@ export function Demo({ initialRoute = 'home' }: { initialRoute?: DemoRoute }) {
   });
   const [result, setResult] = useState<Result | undefined>();
   const [error, setError] = useState<string | undefined>();
+  const [gallery, setGallery] = useState<{ pick?: GalleryPick }>();
   const recipe: Recipe | undefined = route.name === 'home' ? undefined : RECIPES[route.name];
 
   useEffect(() => {
@@ -184,6 +186,44 @@ export function Demo({ initialRoute = 'home' }: { initialRoute?: DemoRoute }) {
   }, [recipe, route]);
 
   const home = () => setRoute({ name: 'home' });
+
+  if (gallery) {
+    const pick = gallery.pick;
+    if (!pick)
+      return <Gallery onPick={(p) => setGallery({ pick: p })} onBack={() => setGallery(undefined)} />;
+    const back = () => setGallery({});
+    const done = (value: ImageResult | VideoEditorResult) => {
+      setResult({
+        title: `Gallery ${pick.kind}`,
+        width: value.width,
+        height: value.height,
+        fileSize: value.fileSize,
+        preview: 'format' in value ? value.uri : value.cover?.uri,
+      });
+      setGallery(undefined);
+    };
+    return (
+      <View style={[styles.editor, { direction: RTL.includes(language) ? 'rtl' : undefined }]}>
+        <MontraThemeProvider theme={{ locale: language }}>
+          {pick.kind === 'video' ? (
+            <VideoEditor
+              source={pick.uri}
+              onDone={done}
+              onCancel={back}
+              onError={(e) => setError(e.message)}
+            />
+          ) : (
+            <ImageEditor
+              source={pick.uri}
+              onDone={done}
+              onCancel={back}
+              onError={(e) => setError(e.message)}
+            />
+          )}
+        </MontraThemeProvider>
+      </View>
+    );
+  }
 
   if (recipe && route.uri)
     return (
@@ -221,6 +261,18 @@ export function Demo({ initialRoute = 'home' }: { initialRoute?: DemoRoute }) {
       >
         <Text style={styles.buttonText}>Language: {language}</Text>
         <Text style={styles.subtitle}>Tap to switch: auto (device), it, ar (right to left), ja</Text>
+      </Pressable>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel="Gallery"
+        onPress={() => {
+          setError(undefined);
+          setGallery({});
+        }}
+        style={({ pressed }) => [styles.button, { opacity: pressed ? 0.7 : 1 }]}
+      >
+        <Text style={styles.buttonText}>Gallery</Text>
+        <Text style={styles.subtitle}>Latest library photos and videos, every tool</Text>
       </Pressable>
       {(Object.keys(RECIPES) as (keyof typeof RECIPES)[]).map((name) => (
         <Pressable
