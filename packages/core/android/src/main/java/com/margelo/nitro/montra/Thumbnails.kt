@@ -10,6 +10,7 @@ import android.net.Uri
 import androidx.media3.common.MediaItem
 import androidx.media3.effect.Presentation
 import androidx.media3.exoplayer.SeekParameters
+import androidx.media3.exoplayer.mediacodec.MediaCodecSelector
 import androidx.media3.inspector.frame.FrameExtractor
 import com.margelo.nitro.montra.MontraException.Companion.UNSUPPORTED_FORMAT
 import java.io.File
@@ -94,6 +95,7 @@ object Thumbnails {
     val toleranceUs = if (request.exact) 0L else (minOf(spacingMs / 2, MAX_TOLERANCE_MS) * 1000).toLong()
     val extractor = FrameExtractor.Builder(Paths.context, MediaItem.fromUri(source.uri))
       .setSeekParameters(SeekParameters(toleranceUs, toleranceUs))
+      .setMediaCodecSelector(sizedSelector(info.width.toInt(), info.height.toInt(), 1000.0 / frameMs))
       .setEffects(listOf(Presentation.createForWidthAndHeight(width, height, Presentation.LAYOUT_SCALE_TO_FIT)))
       .build()
     val results = HashMap<Long, Thumbnail>()
@@ -126,6 +128,14 @@ object Thumbnails {
       extractor.close()
     }
     return results
+  }
+
+  // FrameExtractor prefers software decoders and won't fall back: on phones the software HEVC one tops out below 8K,
+  // so drop decoders that can't take the stream's size and rate, keeping the order otherwise.
+  private fun sizedSelector(width: Int, height: Int, fps: Double) = MediaCodecSelector { mime, secure, tunneling ->
+    val all = MediaCodecSelector.PREFER_SOFTWARE.getDecoderInfos(mime, secure, tunneling)
+    if (!mime.startsWith("video/")) all
+    else all.filter { it.isVideoSizeAndRateSupportedV21(width, height, fps) }.ifEmpty { all }
   }
 
   // FrameExtractor never completes when no decoder supports the stream (e.g. 10-bit HEVC on most emulators).

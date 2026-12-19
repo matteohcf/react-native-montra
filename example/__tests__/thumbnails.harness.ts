@@ -50,6 +50,18 @@ describe('thumbnails', () => {
     expect(t!.height).toBeGreaterThan(t!.width);
   });
 
+  it('thumbnails: 8K HEVC decodes where the device has a decoder for it', async () => {
+    const uri = await ensureFixture('hevc_8k_1s.mp4');
+    const result = await thumbnails(uri, { timesMs: [0, 500], maxSize: 160 }).catch((e: Error) => {
+      // Emulators and older phones have no 8K decoder at all.
+      if (/no decoder for/.test(e.message)) return undefined;
+      throw e;
+    });
+    if (!result) return;
+    expect(result).toHaveLength(2);
+    expect(result[0]!.width).toBe(160);
+  });
+
   it('thumbnails: times beyond duration clamp', async () => {
     const result = await thumbnails(await ensureFixture('h264_1080p30_10s.mp4'), {
       timesMs: [20000],

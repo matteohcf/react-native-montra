@@ -34,6 +34,21 @@
       "displayRotation": -90
     },
     {
+      "file": "hevc_8k_1s.mp4",
+      "unsupported": { "android": "device" },
+      "expect": {
+        "width": 7680,
+        "height": 4320,
+        "rotation": 0,
+        "videoCodec": "hevc",
+        "hasAudio": false,
+        "isHDR": false,
+        "fps": 24,
+        "durationMs": 1000,
+        "durationToleranceMs": 100
+      }
+    },
+    {
       "file": "hevc_1080p30_5s.mp4",
       "expect": {
         "width": 1920,

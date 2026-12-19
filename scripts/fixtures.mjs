@@ -142,6 +142,24 @@ const recipes = {
     ...aac,
     ...mp4,
   ],
+  // 8K is beyond the software HEVC decoder phones list first, yet within their hardware one.
+  'hevc_8k_1s.mp4': [
+    ...video('7680x4320', 24),
+    '-t',
+    '1',
+    '-c:v',
+    'libx265',
+    '-pix_fmt',
+    'yuv420p',
+    '-preset',
+    'ultrafast',
+    '-tag:v',
+    'hvc1',
+    '-x265-params',
+    'log-level=error',
+    '-an',
+    ...mp4,
+  ],
   // Keyframes at 0, 10 and 20 s only: a seek tolerance shows up as frames seconds away.
   'h264_360p_gop10s_20s.mp4': [
     ...video('640x360'),
