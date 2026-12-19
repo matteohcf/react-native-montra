@@ -3,6 +3,7 @@
 ## Unreleased
 
 - Crop: with few aspect ratios the chips share the row evenly instead of sitting at its far ends.
+- Carousel: reordering is smooth. The thumbnails making room no longer crawl behind the finger, the lifted one stays on top on Android, and a drop no longer flashes the strip one slot off for a frame.
 - Carousel: the strip's thumbnails show filters and Adjust, not only the framing.
 - `createAdjustTool`, `createFiltersTool`, `createSpeedTool` and `createFormatTool` choose which sliders, filters, speeds and formats a tool offers.
 - Videos that play faster than 60 fps (a 120 fps source, or 30 fps at 4x) export at 60 fps unless `maxFrameRate` says otherwise, with the bitrate scaled to the frames kept. A 4K120 clip at 2x came out as 240 fps H.264, beyond what most phones can play.
