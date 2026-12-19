@@ -284,6 +284,16 @@
       "expectError": "UNSUPPORTED_FORMAT"
     },
     {
+      "file": "empty.mp4",
+      "truncateOf": "h264_noaudio_5s.mp4",
+      "truncateBytes": 0,
+      "expectError": "UNSUPPORTED_FORMAT"
+    },
+    {
+      "file": "audio_only.m4a",
+      "expectError": "UNSUPPORTED_FORMAT"
+    },
+    {
       "file": "img_quadrants_1200x800.jpg",
       "image": true,
       "expect": {

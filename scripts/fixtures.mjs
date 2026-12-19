@@ -368,6 +368,7 @@ const recipes = {
     ...mp4,
   ],
   'phone_aac_51.mp4': [...video('1280x720'), ...tone, '-t', '2', ...h264, ...aac, '-ac', '6', ...mp4],
+  'audio_only.m4a': [...tone, '-t', '2', ...aac, ...mp4],
   'phone_ac3.mp4': [...video('1280x720'), ...tone, '-t', '2', ...h264, '-c:a', 'ac3', '-ac', '2', ...mp4],
   'phone_aac_mono_8k.mp4': [
     ...video('1280x720'),
@@ -563,6 +564,9 @@ function imageSize(path) {
 }
 
 function verify(entry, path) {
+  if (entry.expectError && !entry.truncateOf) {
+    return probe(path).videoCodec ? ['has a video track, it cannot stand in for a file without one'] : [];
+  }
   if (entry.expectError) {
     // A broken file must fail either probing or a full decode; otherwise it tests nothing.
     try {
