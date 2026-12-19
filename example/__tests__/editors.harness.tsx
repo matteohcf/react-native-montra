@@ -404,6 +404,29 @@ describe('editors', () => {
     expect(results![1]).toMatchObject({ width: 800, height: 1200 });
   });
 
+  it('ui: carousel thumbnails show the filter', async () => {
+    const photo = await ensureFixture('img_quadrants_1200x800.jpg');
+    const other = await ensureFixture('img_alpha_400x400.png');
+    const ref = createRef<CarouselEditorHandle>();
+    let container: Measurable | null = null;
+    await render(
+      <Screen onRef={(v) => void (container = v)}>
+        <CarouselEditor ref={ref} sources={[photo, other]} onDone={() => {}} />
+      </Screen>,
+    );
+    await waitFor(() => ref.current?.editor, 10_000);
+    ref.current!.editor!.setAdjust({ saturation: -1 });
+    // The strip's frames, resized from their source; the filtered one is a render, not the source.
+    const thumbs = () =>
+      hostPropsBelow(container!, (p) => p.resizeMethod === 'resize').map((p) => {
+        const source = p.source as { uri: string } | { uri: string }[];
+        return Array.isArray(source) ? source[0]!.uri : source.uri;
+      });
+    const tinted = await waitFor(() => thumbs().find((u) => u !== photo && u !== other), 15_000);
+    expect(tinted).toBeDefined();
+    expect(thumbs()).toContain(other);
+  });
+
   it('ui: carousel applies the aspect to items never opened', async () => {
     const video = await ensureFixture(QUADRANTS);
     const photo = await ensureFixture('img_quadrants_1200x800.jpg');

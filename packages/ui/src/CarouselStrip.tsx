@@ -10,6 +10,7 @@ import { scheduleOnRN } from 'react-native-worklets';
 import { Image, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { Text } from './text';
 import { thumbnails, type MediaInfo } from '@react-native-montra/core';
+import { useAdjustedImage } from './useAdjustedImage';
 import { thumbTransform } from './carousel';
 import { type EditorState } from './editor';
 import { IconButton } from './EditorShell';
@@ -229,9 +230,15 @@ function ReorderSlot({
   );
 }
 
-// Framed like the export: crop, straighten, rotation and flips.
+// Framed and tinted like the export: crop, straighten, rotation, flips, filters and adjust.
 function Thumb({ item, thumb }: { item: Item; thumb?: string }) {
-  const uri = item.info.kind === 'video' ? thumb : item.uri;
+  const frame = item.info.kind === 'video' ? thumb : item.uri;
+  const tinted = useAdjustedImage(
+    frame ?? '',
+    frame ? item.state.present.clips[0].adjust : undefined,
+    THUMB * 3,
+  );
+  const uri = frame && tinted;
   if (!uri) return null;
   const { clip, box, matrix } = thumbTransform(item.state.present, item.info, THUMB - 4);
   return (
