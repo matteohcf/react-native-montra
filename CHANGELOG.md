@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Android export: audio below 32 kHz (8 kHz AMR, AAC mono 8k) is resampled to 44.1 kHz, so the encoder no longer adds up to 0.3 s at the end of the clip.
 - Probe: a video the phone has no decoder for (an iPhone ProRes clip on Android) fails with "no decoder for video/… on this device" instead of a null pointer message. On iOS every ProRes flavor reports `prores`, not its FourCC, and a track iOS cannot decode (ProRes on the simulator) fails at probe instead of at the first frame.
 - Adjust and Straighten: a drag whose first move left the value unchanged no longer slips past the history, so Undo lights up and closing the editor asks before dropping the edit.
 - Crop: with few aspect ratios the chips share the row evenly instead of sitting at its far ends.

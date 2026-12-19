@@ -7,6 +7,8 @@ import androidx.media3.common.Effect
 import androidx.media3.common.MediaItem
 import androidx.media3.common.C
 import androidx.media3.common.MimeTypes
+import androidx.media3.common.audio.AudioProcessor
+import androidx.media3.common.audio.SonicAudioProcessor
 import androidx.media3.common.audio.SpeedChangingAudioProcessor
 import androidx.media3.common.audio.SpeedProvider
 import androidx.media3.common.util.Size
@@ -87,12 +89,27 @@ class Transcoder(private val request: TranscodeRequest, onProgress: (Double) -> 
   override fun isPassthrough(result: Media3ExportResult) = false
 
   // Sonic time-stretches, so the pitch is kept.
-  private fun audioProcessors() =
-    if (speed == 1f) emptyList()
-    else listOf(SpeedChangingAudioProcessor(object : SpeedProvider {
+  private fun audioProcessors(): List<AudioProcessor> {
+    val speedChange = SpeedChangingAudioProcessor(object : SpeedProvider {
       override fun getSpeed(timeUs: Long) = speed
       override fun getNextSpeedChangeTimeUs(timeUs: Long) = C.TIME_UNSET
-    }))
+    })
+    return listOfNotNull(LowRateResampler(), speedChange.takeIf { speed != 1f })
+  }
+
+  // AAC at a phone-call rate (8 kHz AMR, AAC mono 8k) has 128 ms frames, and the encoder's last frame
+  // stretched a 2 s clip to 2.3 s on a Galaxy S21. 44.1 kHz keeps the tail under 25 ms.
+  private class LowRateResampler(private val sonic: SonicAudioProcessor = SonicAudioProcessor()) : AudioProcessor by sonic {
+    override fun configure(inputAudioFormat: AudioProcessor.AudioFormat): AudioProcessor.AudioFormat {
+      val rate = if (inputAudioFormat.sampleRate < 32_000) 44_100 else SonicAudioProcessor.SAMPLE_RATE_NO_CHANGE
+      sonic.setOutputSampleRateHz(rate)
+      return sonic.configure(inputAudioFormat)
+    }
+
+    // Kotlin delegation skips Java default methods, and these must reach Sonic.
+    override fun flush(streamMetadata: AudioProcessor.StreamMetadata) = sonic.flush(streamMetadata)
+    override fun getDurationAfterProcessorApplied(durationUs: Long) = sonic.getDurationAfterProcessorApplied(durationUs)
+  }
 
   private fun videoEffects(): List<Effect> {
     val w = source.uprightWidth.toFloat()
