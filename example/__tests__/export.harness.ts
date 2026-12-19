@@ -12,6 +12,27 @@ describe('export', () => {
     await rejectsWith(exportProject(createImageProject({ uri })).promise, 'INVALID_PROJECT');
   });
 
+  it('export: an edited 8K clip comes out at 4K', async () => {
+    const uri = await ensureFixture('hevc_8k_1s.mp4');
+    const info = await probe(uri).catch(() => undefined);
+    if (!info) return;
+    const p = createVideoProject({ uri, info });
+    p.clips[0].adjust = { saturation: -1 };
+    const result = await exportProject(p).promise.catch((e: Error) => {
+      // Emulators and older phones have no 8K decoder at all.
+      if (
+        /no decoder|decod/i.test(e.message) &&
+        Platform.OS === 'android' &&
+        /sdk_gphone/.test(Platform.constants.Model)
+      )
+        return undefined;
+      throw e;
+    });
+    if (!result) return;
+    const out = await probe(result.uri);
+    expect([out.uprightWidth, out.uprightHeight]).toEqual([3840, 2160]);
+  });
+
   it('export: trim 2000–5000', async () => {
     const result = await exportProject(await videoProject('h264_1080p30_10s.mp4', trim(2000, 5000))).promise;
     expect(result.passthrough).toBe(true);

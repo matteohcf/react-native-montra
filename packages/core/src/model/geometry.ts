@@ -18,6 +18,9 @@ export type RenderPlan = {
   height: number;
 };
 
+// Default video ceiling: H.264 stops at 4K, and phones that record 8K can't decode and encode it at once.
+const MAX_VIDEO_DIMENSION = 3840;
+
 // Encoders need even dimensions.
 const even = (v: number) => Math.max(2, v - (v % 2));
 
@@ -46,7 +49,8 @@ export function computeRenderPlan(project: EditProject, info: MediaInfo): Render
   if (target) fitRatio(crop, quarter ? target.height / target.width : target.width / target.height);
   const rw = quarter ? crop.height : crop.width;
   const rh = quarter ? crop.width : crop.height;
-  const maxDimension = project.output.maxDimension;
+  const maxDimension =
+    project.output.maxDimension ?? (project.kind === 'video' ? MAX_VIDEO_DIMENSION : undefined);
   const scale = maxDimension === undefined ? 1 : Math.min(1, maxDimension / Math.max(rw, rh));
 
   return {

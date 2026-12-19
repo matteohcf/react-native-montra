@@ -42,6 +42,14 @@ describe('computeRenderPlan', () => {
     expect([r270.width, r270.height]).toEqual([1080, 960]);
   });
 
+  it('caps an 8K video at 4K unless maxDimension asks for more', () => {
+    const info8k = { ...videoInfo, width: 7680, height: 4320, uprightWidth: 7680, uprightHeight: 4320 };
+    expect(((r) => [r.width, r.height])(plan(() => {}, info8k))).toEqual([3840, 2160]);
+    expect(((r) => [r.width, r.height])(plan((p) => (p.output.maxDimension = 7680), info8k))).toEqual([
+      7680, 4320,
+    ]);
+  });
+
   it('scales to maxDimension after rotation', () => {
     const r = plan((p) => (p.output.maxDimension = 1280));
     expect([r.width, r.height]).toEqual([1280, 720]);

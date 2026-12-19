@@ -23,6 +23,7 @@ Platforms:
 
 `exportProject` builds a `TranscodeRequest` from [`computeRenderPlan`](../../packages/core/src/model/geometry.ts) (integer crop, rotation, flips, even output size) and [`resolveOutputSettings`](../../packages/core/src/model/output.ts) (codec, bitrate, HDR). Native renders exactly those numbers; see [01_architecture.md](./01_architecture.md) for the transform order.
 
+- **Size.** Without `maxDimension` a re-encoded video is scaled down to 3840 px on its longest side: H.264 stops at 4K, and a phone that records 8K (Galaxy S21) runs out of codec capacity decoding and encoding it at once while the editor's preview holds a decoder. Passthrough keeps 8K.
 - **Bitrate.** Default: the source bitrate scaled by output area, floor 500 kb/s. A requested bitrate is capped at that value: re-encoding above what the source carries only adds bytes. `presets.social` (1920 px, 4.5 Mb/s, H.264) passes through a source already within those limits.
 - **Audio.** Decoded and re-encoded as AAC 128 kb/s, source sample rate, at most stereo. Muted or audio-less sources produce no audio track.
 - **iOS.** `AVAssetReader` with an `AVAssetReaderVideoCompositionOutput` whose composition is a Core Image handler (crop → rotate → flip → scale, in Core Image's bottom-left coordinates; the handler's source image is already upright), then `AVAssetWriter` with explicit size, bitrate, codec and BT.709 colour. Video and audio inputs are fed by `requestMediaDataWhenReady` on their own serial queues.

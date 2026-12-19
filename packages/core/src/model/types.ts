@@ -33,6 +33,7 @@ export type Clip = {
 };
 
 export type OutputOptions = {
+  // Longest output side. Unset, a re-encoded video stops at 3840; set it higher for 8K.
   maxDimension?: number;
   videoBitrate?: number;
   codec?: 'h264' | 'hevc';
