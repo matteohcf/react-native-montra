@@ -699,7 +699,7 @@
     },
     {
       "file": "phone_prores.mov",
-      "unsupported": { "android": "always" },
+      "unsupported": { "android": "always", "ios": "device" },
       "expect": {
         "width": 1280,
         "height": 720,

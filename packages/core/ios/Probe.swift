@@ -23,6 +23,10 @@ enum Probe {
       throw montraError(orWrap: error, as: .unsupportedFormat, "cannot read media")
     }
     let track = videoTracks[0]
+    // Some environments (the simulator) read ProRes metadata yet decode no frame of it.
+    if let format = formats.first, (try? await track.load(.isDecodable)) == false {
+      throw montraError(.unsupportedFormat, "no decoder for \(codecName(format)) on this device")
+    }
     let hasAudio = !((try? await asset.loadTracks(withMediaType: .audio)) ?? []).isEmpty
 
     try await ensureSamplesReadable(asset: asset, track: track, duration: duration)
