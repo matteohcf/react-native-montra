@@ -177,7 +177,8 @@ describe('ui', () => {
     // The centred crop of the quadrant frame still shows all four quadrants, undimmed. Skipped on the Android 15
     // emulator, which sometimes does not composite a paused video under animated overlays (a Galaxy S21 on
     // Android 15 does): https://github.com/matteohcf/react-native-montra/issues/1
-    if (Platform.OS === 'android' && Platform.Version === 35 && /sdk_gphone/.test(Platform.constants.Model)) return;
+    if (Platform.OS === 'android' && Platform.Version === 35 && /sdk_gphone/.test(Platform.constants.Model))
+      return;
     expect(await eventually(() => screenQuadrants(inner!), SOURCE)).toEqual(SOURCE);
   });
 

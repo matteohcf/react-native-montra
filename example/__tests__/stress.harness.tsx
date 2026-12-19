@@ -139,8 +139,9 @@ describe('stress', () => {
     expect(Math.max(info.uprightWidth, info.uprightHeight)).toBe(1920);
     expect(Math.abs(info.durationMs - 10_000)).toBeLessThan(150);
     // Container bitrate: 4.5 Mb/s video plus audio and muxing. The iOS Simulator's encoder overshoots at 60 fps
-    // (see docs/operations/03_stress.md); macOS VideoToolbox, through the same pipeline, does not.
-    if (Platform.OS === 'android')
+    // (see docs/operations/03_stress.md); macOS VideoToolbox, through the same pipeline, does not. Android 12+
+    // phones raise low VBR bitrates to their own floor (docs/guides/recipes.md), so only the emulator is held to it.
+    if (Platform.OS === 'android' && /sdk_gphone/.test(Platform.constants.Model))
       expect((info.fileSize * 8) / (info.durationMs / 1000)).toBeLessThan(4_500_000 * 1.25);
   });
 
