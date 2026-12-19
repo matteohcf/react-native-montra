@@ -12,7 +12,7 @@ import { scheduleOnRN } from 'react-native-worklets';
 import { Image, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { Text } from './text';
 import { thumbnails, type MediaInfo } from '@react-native-montra/core';
-import { useAdjustedImage } from './useAdjustedImage';
+import { useAdjustedImage, viewerOrients } from './useAdjustedImage';
 import { thumbTransform } from './carousel';
 import { type EditorState } from './editor';
 import { IconButton } from './EditorShell';
@@ -287,6 +287,7 @@ function Thumb({ item, thumb }: { item: Item; thumb?: string }) {
     frame ?? '',
     frame ? item.state.present.clips[0].adjust : undefined,
     THUMB * 3,
+    item.info.kind === 'image' && !viewerOrients(item.info.mimeType),
   );
   const uri = frame && tinted;
   if (!uri) return null;

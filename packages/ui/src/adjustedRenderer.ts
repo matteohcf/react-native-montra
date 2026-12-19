@@ -35,16 +35,17 @@ export function createAdjustedRenderer({ render, remove, show }: Options) {
   };
 
   return {
-    update(nextSource: string, adjust: Adjust | undefined, maxDimension: number) {
+    // always: render even a neutral adjust, for a source the platform viewer shows wrong (see useAdjustedImage).
+    update(nextSource: string, adjust: Adjust | undefined, maxDimension: number, always = false) {
       if (disposed) return;
       if (nextSource !== source && current) clear();
       source = nextSource;
-      if (isNeutralAdjust(adjust)) {
+      if (isNeutralAdjust(adjust) && !always) {
         if (current) clear();
         else run.stale();
         return;
       }
-      run({ source: nextSource, adjust: adjust!, max: maxDimension });
+      run({ source: nextSource, adjust: adjust ?? {}, max: maxDimension });
     },
     dispose() {
       disposed = true;

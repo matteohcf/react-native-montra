@@ -19,7 +19,7 @@ import {
   type EditProject,
   type MediaInfo,
 } from '@react-native-montra/core';
-import { useAdjustedImage } from './useAdjustedImage';
+import { useAdjustedImage, viewerOrients } from './useAdjustedImage';
 import { canBeTransparent, Checkerboard } from './Checkerboard';
 import { CircleOverlay } from './CircleOverlay';
 import {
@@ -259,6 +259,7 @@ export function Cropper({
           transform={transform}
           checker={canBeTransparent(info.mimeType)}
           adjust={project.clips[0].adjust}
+          mimeType={info.mimeType}
         />
       ) : (
         <MediaPreview project={uncropped} info={info} paused style={StyleSheet.absoluteFill} />
@@ -323,9 +324,11 @@ export function ImagePreview({
   transform,
   checker,
   adjust,
+  mimeType,
 }: {
   uri: string;
   adjust?: Adjust;
+  mimeType?: string;
   clip: { x: number; y: number; width: number; height: number };
   transform: { rotation: number; flipH: boolean; flipV: boolean; straighten?: number };
   checker?: boolean;
@@ -333,7 +336,12 @@ export function ImagePreview({
   const quarter = transform.rotation % 180 !== 0;
   const width = quarter ? clip.height : clip.width;
   const height = quarter ? clip.width : clip.height;
-  const shown = useAdjustedImage(uri, adjust, Math.max(width, height) * PixelRatio.get());
+  const shown = useAdjustedImage(
+    uri,
+    adjust,
+    Math.max(width, height) * PixelRatio.get(),
+    !viewerOrients(mimeType),
+  );
   return (
     <View style={[styles.clip, { left: clip.x, top: clip.y, width: clip.width, height: clip.height }]}>
       {checker && <Checkerboard />}

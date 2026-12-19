@@ -99,6 +99,7 @@ export function ImageStage({ project, info }: { project: EditProject; info: Medi
             clip={{ x: -crop.x * full.width, y: -crop.y * full.height, ...full }}
             transform={transform}
             adjust={project.clips[0].adjust}
+            mimeType={info.mimeType}
           />
         </View>
       )}

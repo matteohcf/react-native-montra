@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Android: a camera DNG (an iPhone ProRAW photo) showed sideways in the photo editor, the crop tool and the carousel strip; the saved file was upright. Images Android's viewer cannot orient are now shown through the export path.
+
 ## 0.1.3
 
 - Android export: audio below 32 kHz (8 kHz AMR, AAC mono 8k) is resampled to 44.1 kHz, so the encoder no longer adds up to 0.3 s at the end of the clip.

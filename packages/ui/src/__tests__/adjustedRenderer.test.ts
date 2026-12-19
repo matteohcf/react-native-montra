@@ -34,6 +34,13 @@ describe('createAdjustedRenderer', () => {
     expect(removed).toEqual(['file:///cache/exports/r1.png']);
   });
 
+  it('renders a neutral adjust when the viewer cannot orient the source itself', async () => {
+    const { r, shown } = setup();
+    r.update('src.dng', undefined, 400, true);
+    await flush();
+    expect(shown).toEqual(['file:///cache/exports/r1.png']);
+  });
+
   it('dispose removes the last render and ignores late results', async () => {
     const { r, removed, shown } = setup();
     r.update('src', { saturation: -1 }, 400);
