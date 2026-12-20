@@ -31,6 +31,8 @@ export type MontraTheme = {
   handleWidth: number;
   spacing: number;
   fontSize: number;
+  // The most a system text size setting may enlarge Montra's text (maxFontSizeMultiplier); 0 removes the cap.
+  maxFontScale: number;
   // Applied to every text; undefined keeps the system font.
   fontFamily?: string;
   // Montra imports no haptics library: apps pass one in (react-native-haptic-feedback, expo-haptics).
@@ -63,6 +65,7 @@ export const defaultTheme: MontraTheme = {
   handleWidth: 16,
   spacing: 12,
   fontSize: 14,
+  maxFontScale: 1.3,
   locale: initialLocale,
   strings: locales[initialLocale]!,
 };

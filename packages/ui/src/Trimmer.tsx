@@ -329,6 +329,7 @@ export function Trimmer({
       <Animated.View pointerEvents="none" style={[styles.bubble, bubbleStyle]}>
         <AnimatedTextInput
           editable={false}
+          maxFontSizeMultiplier={theme.maxFontScale}
           underlineColorAndroid="transparent"
           animatedProps={bubbleText}
           style={[

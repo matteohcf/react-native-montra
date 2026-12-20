@@ -23,6 +23,11 @@ describe('theme', () => {
     expect(merged.colors.onAccent).toBe(defaultTheme.colors.onAccent);
   });
 
+  it('caps text growth so the controls keep their layout, and an app can change the cap', () => {
+    expect(defaultTheme.maxFontScale).toBe(1.3);
+    expect(mergeTheme(defaultTheme, { maxFontScale: 2 }).maxFontScale).toBe(2);
+  });
+
   it('theme: locale picks a pack', () => {
     const it_ = mergeTheme(defaultTheme, { locale: 'it' });
     expect(it_.locale).toBe('it');

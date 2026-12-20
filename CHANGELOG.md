@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- At the largest system text sizes the Save label overflowed its button and the tool labels ran into each other. Text now grows up to 1.3× by default; the new `maxFontScale` theme token changes the cap (0 removes it).
 - Closing an editor while a tool was open asked "Discard your edits?" even when nothing had changed. It now asks only when there is something to lose.
 - iOS export: an edited video kept to its full length failed with "cannot read media … -11841" when its duration was not a whole millisecond and rounded up (a 254-frame iPhone clip, 8466.67 ms). The export now ends at the file's own duration.
 - Android carousel: the accessibility tree listed the thumbnails last to first, so a screen reader stepped through them backwards. Each one now sits at its own layout position, which keeps that order the one shown, before and after a reorder.
