@@ -4,7 +4,7 @@ export const fr: Strings = {
   save: 'Enregistrer',
   done: 'Terminé',
   cancel: 'Annuler',
-  undo: 'Annuler',
+  undo: 'Annuler la modification',
   redo: 'Rétablir',
   play: 'Lire',
   pause: 'Pause',

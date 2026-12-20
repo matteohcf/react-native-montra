@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Italian and French: the close button and Undo had the same label ("Annulla", "Annuler"), so a screen reader could not tell them apart. Undo now reads "Annulla modifica" and "Annuler la modification".
 - At the largest system text sizes the Save label overflowed its button and the tool labels ran into each other. Text now grows up to 1.3× by default; the new `maxFontScale` theme token changes the cap (0 removes it).
 - Closing an editor while a tool was open asked "Discard your edits?" even when nothing had changed. It now asks only when there is something to lose.
 - iOS export: an edited video kept to its full length failed with "cannot read media … -11841" when its duration was not a whole millisecond and rounded up (a 254-frame iPhone clip, 8466.67 ms). The export now ends at the file's own duration.

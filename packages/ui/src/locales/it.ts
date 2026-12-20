@@ -4,7 +4,7 @@ export const it: Strings = {
   save: 'Salva',
   done: 'Fine',
   cancel: 'Annulla',
-  undo: 'Annulla',
+  undo: 'Annulla modifica',
   redo: 'Ripeti',
   play: 'Riproduci',
   pause: 'Pausa',

@@ -84,6 +84,14 @@ describe('locales', () => {
     }
   });
 
+  it('the top bar buttons have distinct labels, so a screen reader tells them apart', () => {
+    for (const tag of TAGS) {
+      const s = stringsFor(tag);
+      const labels = [s.cancel, s.undo, s.redo, s.save];
+      expect({ tag, labels: new Set(labels).size }).toEqual({ tag, labels: labels.length });
+    }
+  });
+
   it('stringsFor picks a pack', () => {
     expect(stringsFor('it').save).toBe('Salva');
     expect(stringsFor('xx').save).toBe('Save');
