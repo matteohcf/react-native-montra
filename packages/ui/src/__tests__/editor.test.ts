@@ -4,6 +4,7 @@ import {
   coverWithinTrim,
   createEditorState,
   editorReducer,
+  hasEdits,
   type EditorAction,
   type EditorState,
 } from '../editor';
@@ -516,5 +517,19 @@ describe('speed', () => {
     expect(trimOf(createEditorState(p, { maxDurationMs: 2000 }))).toEqual({ startMs: 0, endMs: 4000 });
     p.clips[0].trim = { startMs: 1000, endMs: 5000 };
     expect(trimOf(createEditorState(p, { maxDurationMs: 2000 }))).toEqual({ startMs: 1000, endMs: 5000 });
+  });
+});
+
+describe('hasEdits', () => {
+  it('an open tool with nothing changed is not an edit', () => {
+    expect(hasEdits(run({ type: 'begin' }))).toBe(false);
+    expect(hasEdits(run({ type: 'begin' }, { type: 'rotate', direction: 'cw' }, { type: 'undo' }))).toBe(
+      false,
+    );
+  });
+
+  it('counts changes made before and inside an open tool', () => {
+    expect(hasEdits(run({ type: 'begin' }, { type: 'rotate', direction: 'cw' }))).toBe(true);
+    expect(hasEdits(run({ type: 'mute', muted: true }, { type: 'begin' }))).toBe(true);
   });
 });

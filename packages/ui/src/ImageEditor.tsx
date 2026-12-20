@@ -17,6 +17,7 @@ import { SavingSheet } from './ExportSheet';
 import { MontraThemeProvider, type ThemeOverrides } from './theme';
 import { resolveCropConfig, type CropConfig, type EditorTool } from './tools';
 import { useResolvedTools, withOutputSize, type CropSlots } from './tools/resolve';
+import { hasEdits } from './editor';
 import { useEditor, type Editor } from './useEditor';
 import { useAlive } from './useAlive';
 
@@ -112,7 +113,7 @@ function ImageEditorBody({
     },
   }));
 
-  const discard = useDiscardGuard(() => editor.canUndo || editor.inSession, onCancel);
+  const discard = useDiscardGuard(() => hasEdits(editor.getState()), onCancel);
 
   return (
     <EditorShell

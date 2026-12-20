@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Closing an editor while a tool was open asked "Discard your edits?" even when nothing had changed. It now asks only when there is something to lose.
 - iOS export: an edited video kept to its full length failed with "cannot read media … -11841" when its duration was not a whole millisecond and rounded up (a 254-frame iPhone clip, 8466.67 ms). The export now ends at the file's own duration.
 - Android carousel: the accessibility tree listed the thumbnails last to first, so a screen reader stepped through them backwards. Each one now sits at its own layout position, which keeps that order the one shown, before and after a reorder.
 - Carousel in a right-to-left layout: the strip ran left to right while the Previous and Next arrows were mirrored, so Next moved the selection the wrong way and the strip sat at the far edge. The strip and its arrows now run left to right in every direction, like the timeline.

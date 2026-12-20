@@ -22,7 +22,7 @@ import {
   type OutputOptions,
 } from '@react-native-montra/core';
 import { exportAll, moveItem, removeItem, restoreIndex, restoreItem, type CarouselJob } from './carousel';
-import { createEditorState, type EditorState } from './editor';
+import { createEditorState, hasEdits, type EditorState } from './editor';
 import { StatusScreen } from './chrome';
 import { EditorShell, useDiscardGuard, type ChromeSlots } from './EditorShell';
 import { ExportSheet } from './ExportSheet';
@@ -294,7 +294,7 @@ function CarouselBody({
 
   const back = useDiscardGuard(() => {
     const editor = editorRef.current;
-    return reshaped || shown.some(isEdited) || !!editor?.canUndo || !!editor?.inSession;
+    return reshaped || shown.some(isEdited) || (!!editor && hasEdits(editor.getState()));
   }, onCancel);
 
   useImperativeHandle(handleRef, () => ({

@@ -18,6 +18,7 @@ import { Timeline } from './Timeline';
 import { resolveCropConfig, type CropConfig, type EditorTool } from './tools';
 import { useResolvedTools } from './tools/resolve';
 import type { TrimmerProps } from './Trimmer';
+import { hasEdits } from './editor';
 import { useEditor, type Editor } from './useEditor';
 import { startVideoExport } from './videoExport';
 
@@ -140,7 +141,7 @@ function VideoEditorBody({
     },
   }));
 
-  const discard = useDiscardGuard(() => editor.canUndo || editor.inSession, onCancel);
+  const discard = useDiscardGuard(() => hasEdits(editor.getState()), onCancel);
 
   return (
     <EditorShell

@@ -273,6 +273,10 @@ function fitStraighten(project: EditProject): EditProject {
 }
 
 // A locked crop aspect is in output pixels, so a quarter turn inverts it.
+// Every change opens a history step, and undoing back to the start pops them all, so an open tool with
+// nothing changed does not count.
+export const hasEdits = (state: EditorState) => state.past.length > 0;
+
 export function aspectAfterRotation(
   aspect: number | undefined,
   from: number,
