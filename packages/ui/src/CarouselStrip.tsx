@@ -55,8 +55,8 @@ export function Strip({
   const dragging = lifted !== '';
   const dragKey = useSharedValue('');
   const dragX = useSharedValue(0);
-  // Slots are stacked at the origin and placed by key: a drop updates these on the UI thread in one frame, and the
-  // reorder that follows changes no layout, so nothing flashes at the old order.
+  // Slots are placed by key from the UI thread: a drop updates these in one frame, and the React reorder that
+  // follows changes no layout, so nothing flashes at the old order.
   const keys = items.map((item) => item.key);
   const positions = useSharedValue<Record<string, number>>({});
   useLayoutEffect(() => {
@@ -267,10 +267,11 @@ function ReorderSlot({
     },
   );
   const style = useAnimatedStyle(() => {
-    const base = position() * STEP;
+    // The slot's place is layout, not a transform: Android orders screen reader focus by layout position.
+    const left = position() * STEP;
     return dragKey.value === itemKey
-      ? { transform: [{ translateX: base + dragX.value }, { scale: 1.1 }] }
-      : { transform: [{ translateX: base + shift.value }, { scale: 1 }] };
+      ? { left, transform: [{ translateX: dragX.value }, { scale: 1.1 }] }
+      : { left, transform: [{ translateX: shift.value }, { scale: 1 }] };
   });
   return (
     <GestureDetector gesture={pan}>
