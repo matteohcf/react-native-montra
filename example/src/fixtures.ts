@@ -30,9 +30,14 @@ export type FixtureEntry = {
   expect?: FixtureExpect;
   expectError?: string;
   unsupported?: { ios?: Support; android?: Support };
+  // What one platform's own media stack reports differently (iOS ignores MP3 audio in MP4).
+  expectOn?: { ios?: FixtureExpect; android?: FixtureExpect };
 };
 
 export const fixtures = manifest.fixtures as FixtureEntry[];
+
+export const expectHere = (f: FixtureEntry): FixtureExpect | undefined =>
+  f.expect && { ...f.expect, ...f.expectOn?.[Platform.OS as 'ios' | 'android'] };
 
 export const unsupportedHere = (f: FixtureEntry): Support | undefined =>
   f.unsupported?.[Platform.OS as 'ios' | 'android'];

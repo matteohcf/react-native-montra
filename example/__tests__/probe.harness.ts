@@ -1,6 +1,13 @@
 import { describe, expect, it } from 'react-native-harness';
 import { frameAt, MontraError, probe, type MontraErrorCode } from '@react-native-montra/core';
-import { ensureFixture, fixturePath, fixtures, fixtureUri, unsupportedHere } from './support/fixtures';
+import {
+  ensureFixture,
+  expectHere,
+  fixturePath,
+  fixtures,
+  fixtureUri,
+  unsupportedHere,
+} from './support/fixtures';
 import { rejectsWith } from './support/assert';
 
 describe('probe', () => {
@@ -15,7 +22,7 @@ describe('probe', () => {
         throw e;
       });
       if (!info) return;
-      const { durationToleranceMs = 100, durationMs, fps, kind = 'video', ...exact } = fixture.expect!;
+      const { durationToleranceMs = 100, durationMs, fps, kind = 'video', ...exact } = expectHere(fixture)!;
       for (const [key, want] of Object.entries(exact)) {
         expect({ key, value: info[key as keyof typeof info] }).toEqual({ key, value: want });
       }

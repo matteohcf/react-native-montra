@@ -43,6 +43,13 @@ What phones record, as checked by `formats.harness.tsx` on both platforms: probe
 | MPEG-4 Part 2 | ✅ | ✅ where the phone has the decoder |
 | Odd sizes (718×1278) | ✅ | ✅ |
 | WebM (VP9 + Opus) | rejected | ✅ on Android 11+ |
+| H.264 High 10 / 4:2:2 / 4:4:4 (lossless encodes, some screen recorders) | rejected | ✅ where the phone has the decoder |
+| AV1 | ✅ where the phone has the decoder | ✅ where the phone has the decoder |
+| Motion JPEG (`.mov`) | ✅ | rejected |
+| H.263 3GP (old feature phones) | rejected | ✅ |
+| 23.976 / 29.97 fps, 180° and 270° rotation, 96 kHz AAC, two audio tracks | ✅ | ✅ |
+| Anamorphic (non-square pixels) | ✅ | ✅ (a trim re-encodes) |
+| MP3 audio in MP4 | ✅ video, no audio: iOS does not read the track | ✅ |
 
 On Android 10 and older `probe` reads duration, audio tracks and HDR metadata with Media3's extractors: the platform ones ignore MP4 edit lists (a passthrough trim would read longer than it plays) and, on Android 7, miss HDR color info and PCM, ALAC, Opus and AC-3 tracks. Android 7 still cannot open HEIC (Android 9+) and some 10-bit HEVC files.
 

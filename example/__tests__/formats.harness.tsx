@@ -10,7 +10,7 @@ import {
   thumbnails,
   type EditProject,
 } from '@react-native-montra/core';
-import { ensureFixture, fixtures, unsupportedHere } from './support/fixtures';
+import { ensureFixture, expectHere, fixtures, unsupportedHere } from './support/fixtures';
 import { nearlyFull, trim, videoProject } from './support/projects';
 import { pixelsOfFile } from './support/quadrants';
 import { waitFor } from './support/wait';
@@ -62,7 +62,7 @@ async function supported(work: () => Promise<unknown>): Promise<string> {
 describe('formats', () => {
   for (const fixture of PHONE) {
     const { file } = fixture;
-    const want = fixture.expect!;
+    const want = expectHere(fixture)!;
 
     it(`formats: ${file} thumbnails, preview, transcode and passthrough`, async () => {
       const support = unsupportedHere(fixture);

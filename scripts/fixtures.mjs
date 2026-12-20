@@ -502,6 +502,74 @@ const recipes = {
     ...mp4,
   ],
   'phone_tiny_96x96.mp4': [...video('96x96'), ...tone, '-t', '2', ...h264, ...aac, ...mp4],
+  'phone_ntsc_29_97.mp4': [...video('1280x720', '30000/1001'), ...tone, '-t', '2', ...h264, ...aac, ...mp4],
+  'phone_film_23_976.mp4': [...video('1280x720', '24000/1001'), ...tone, '-t', '2', ...h264, ...aac, ...mp4],
+  // One keyframe and B-frames: every cut lands between keyframes and frames arrive out of order.
+  'phone_h264_bframes_1gop.mp4': [
+    ...video('1280x720'),
+    ...tone,
+    '-t',
+    '2',
+    ...['-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-preset', 'veryfast', '-g', '600', '-bf', '3'],
+    ...aac,
+    ...mp4,
+  ],
+  'phone_hevc_main10_sdr.mp4': [
+    ...video('1280x720'),
+    ...tone,
+    '-t',
+    '2',
+    ...[
+      '-c:v',
+      'libx265',
+      '-pix_fmt',
+      'yuv420p10le',
+      '-preset',
+      'veryfast',
+      '-tag:v',
+      'hvc1',
+      '-x265-params',
+      'log-level=error',
+    ],
+    ...aac,
+    ...mp4,
+  ],
+  'phone_audio_short.mp4': [
+    ...video('1280x720'),
+    '-f',
+    'lavfi',
+    '-i',
+    'sine=frequency=440:sample_rate=48000:duration=1.2',
+    '-t',
+    '2',
+    ...h264,
+    ...aac,
+    ...mp4,
+  ],
+  'phone_mp3.mp4': [
+    ...video('1280x720'),
+    ...tone,
+    '-t',
+    '2',
+    ...h264,
+    '-c:a',
+    'libmp3lame',
+    '-b:a',
+    '128k',
+    ...mp4,
+  ],
+  // Old camcorders store 1440x1080 with 4:3 pixels for a 16:9 picture.
+  'phone_anamorphic_1440x1080.mp4': [
+    ...video('1440x1080'),
+    ...tone,
+    '-t',
+    '2',
+    '-vf',
+    'setsar=4/3',
+    ...h264,
+    ...aac,
+    ...mp4,
+  ],
   // Bars across, so a thumbnail a few pixels wide still shows them.
   'phone_tall_720x2560.mp4': [
     ...video('2560x720'),
@@ -636,11 +704,14 @@ function probe(path) {
   const rotation = ((-sideRotation % 360) + 360) % 360;
   const swap = rotation === 90 || rotation === 270;
   const [num, den] = (v?.avg_frame_rate ?? '0/1').split('/').map(Number);
+  // Montra reports the display width: non-square pixels widen the stored one.
+  const [sarW, sarH] = (v?.sample_aspect_ratio ?? '1:1').split(':').map(Number);
+  const width = sarW > 0 && sarH > 0 ? Math.round((v?.width * sarW) / sarH) : v?.width;
   return {
-    width: v?.width,
+    width,
     height: v?.height,
-    uprightWidth: swap ? v?.height : v?.width,
-    uprightHeight: swap ? v?.width : v?.height,
+    uprightWidth: swap ? v?.height : width,
+    uprightHeight: swap ? width : v?.height,
     rotation,
     videoCodec: v?.codec_name,
     hasAudio: streams.some((s) => s.codec_type === 'audio'),

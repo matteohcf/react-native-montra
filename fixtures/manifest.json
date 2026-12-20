@@ -1047,6 +1047,105 @@
         "durationMs": 2000,
         "durationToleranceMs": 100
       }
+    },
+    {
+      "file": "phone_ntsc_29_97.mp4",
+      "expect": {
+        "width": 1280,
+        "height": 720,
+        "rotation": 0,
+        "videoCodec": "h264",
+        "hasAudio": true,
+        "isHDR": false,
+        "fps": 29.97,
+        "durationMs": 2000,
+        "durationToleranceMs": 100
+      }
+    },
+    {
+      "file": "phone_film_23_976.mp4",
+      "expect": {
+        "width": 1280,
+        "height": 720,
+        "rotation": 0,
+        "videoCodec": "h264",
+        "hasAudio": true,
+        "isHDR": false,
+        "fps": 23.976,
+        "durationMs": 2000,
+        "durationToleranceMs": 100
+      }
+    },
+    {
+      "file": "phone_h264_bframes_1gop.mp4",
+      "expect": {
+        "width": 1280,
+        "height": 720,
+        "rotation": 0,
+        "videoCodec": "h264",
+        "hasAudio": true,
+        "isHDR": false,
+        "fps": 30,
+        "durationMs": 2000,
+        "durationToleranceMs": 100
+      }
+    },
+    {
+      "file": "phone_hevc_main10_sdr.mp4",
+      "expect": {
+        "width": 1280,
+        "height": 720,
+        "rotation": 0,
+        "videoCodec": "hevc",
+        "hasAudio": true,
+        "isHDR": false,
+        "fps": 30,
+        "durationMs": 2000,
+        "durationToleranceMs": 100
+      }
+    },
+    {
+      "file": "phone_audio_short.mp4",
+      "expect": {
+        "width": 1280,
+        "height": 720,
+        "rotation": 0,
+        "videoCodec": "h264",
+        "hasAudio": true,
+        "isHDR": false,
+        "fps": 30,
+        "durationMs": 2000,
+        "durationToleranceMs": 100
+      }
+    },
+    {
+      "file": "phone_mp3.mp4",
+      "expectOn": { "ios": { "hasAudio": false } },
+      "expect": {
+        "width": 1280,
+        "height": 720,
+        "rotation": 0,
+        "videoCodec": "h264",
+        "hasAudio": true,
+        "isHDR": false,
+        "fps": 30,
+        "durationMs": 2000,
+        "durationToleranceMs": 100
+      }
+    },
+    {
+      "file": "phone_anamorphic_1440x1080.mp4",
+      "expect": {
+        "width": 1920,
+        "height": 1080,
+        "rotation": 0,
+        "videoCodec": "h264",
+        "hasAudio": true,
+        "isHDR": false,
+        "fps": 30,
+        "durationMs": 2000,
+        "durationToleranceMs": 100
+      }
     }
   ]
 }

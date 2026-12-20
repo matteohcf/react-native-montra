@@ -14,6 +14,7 @@ import androidx.media3.inspector.MetadataRetriever
 import com.margelo.nitro.montra.MontraException.Companion.UNSUPPORTED_FORMAT
 import java.util.concurrent.TimeUnit
 import java.nio.ByteBuffer
+import kotlin.math.roundToInt
 import kotlin.math.roundToLong
 
 object Probe {
@@ -48,7 +49,10 @@ object Probe {
       val durationUs = legacy?.durationUs
         ?: if (prerollUs > 0 && containerUs - prerollUs >= videoEndUs - 100_000L) containerUs - prerollUs else containerUs
 
-      val width = format.getInteger(MediaFormat.KEY_WIDTH)
+      // Report display size like iOS: anamorphic video (non-square pixels) shows wider than it is stored.
+      val sar = format.intOrNull("sar-width")?.toDouble()?.div(format.intOrNull("sar-height") ?: 0)
+        ?.takeIf { it.isFinite() && it > 0 } ?: 1.0
+      val width = (format.getInteger(MediaFormat.KEY_WIDTH) * sar).roundToInt()
       val height = format.getInteger(MediaFormat.KEY_HEIGHT)
       val rotation = retriever.extractMetadata(MediaMetadataRetriever.METADATA_KEY_VIDEO_ROTATION)?.toIntOrNull()
         ?.let { ((it % 360) + 360) % 360 } ?: 0
@@ -246,4 +250,5 @@ object Probe {
     extractor.getTrackFormat(index).getString(MediaFormat.KEY_MIME) ?: ""
 
   private fun MediaFormat.longOrNull(key: String): Long? = if (containsKey(key)) getLong(key) else null
+  private fun MediaFormat.intOrNull(key: String): Int? = if (containsKey(key)) getInteger(key) else null
 }
