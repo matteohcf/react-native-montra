@@ -8,6 +8,7 @@ import {
   type ReactNode,
 } from 'react';
 import { Alert, Pressable, ScrollView, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
+import { BehindSheet } from './ExportSheet';
 import { Text } from './text';
 import Animated, { FadeIn, FadeInDown } from 'react-native-reanimated';
 import { useBackHandler } from './useBackHandler';
@@ -178,83 +179,85 @@ export function EditorShell({
           style,
         ]}
       >
-        {slots?.renderTopBar ? <Slot render={slots.renderTopBar} props={topBar} /> : <TopBar {...topBar} />}
+        <BehindSheet hidden={!!busy}>
+          {slots?.renderTopBar ? <Slot render={slots.renderTopBar} props={topBar} /> : <TopBar {...topBar} />}
 
-        {!active && header}
-        <View
-          style={[
-            styles.stage,
-            {
-              marginHorizontal: theme.spacing,
-              borderRadius: theme.radiusLarge,
-              backgroundColor: theme.colors.stage,
-            },
-          ]}
-        >
-          {active?.Stage ? (
-            <active.Stage {...toolProps} />
-          ) : kind === 'video' ? (
-            <VideoStage
-              project={project}
-              info={info}
-              player={player!}
-              previewRef={previewRef}
-              onTimeUpdate={onTimeUpdate}
-            />
-          ) : (
-            <ImageStage project={project} info={info} />
+          {!active && header}
+          <View
+            style={[
+              styles.stage,
+              {
+                marginHorizontal: theme.spacing,
+                borderRadius: theme.radiusLarge,
+                backgroundColor: theme.colors.stage,
+              },
+            ]}
+          >
+            {active?.Stage ? (
+              <active.Stage {...toolProps} />
+            ) : kind === 'video' ? (
+              <VideoStage
+                project={project}
+                info={info}
+                player={player!}
+                previewRef={previewRef}
+                onTimeUpdate={onTimeUpdate}
+              />
+            ) : (
+              <ImageStage project={project} info={info} />
+            )}
+          </View>
+
+          {kind === 'video' && <TimeReadout project={project} durationMs={info.durationMs} time={time} />}
+          {kind === 'video' && renderTimeline && !active?.hideTimeline && (
+            <View style={styles.timeline}>{renderTimeline(toolProps)}</View>
           )}
-        </View>
 
-        {kind === 'video' && <TimeReadout project={project} durationMs={info.durationMs} time={time} />}
-        {kind === 'video' && renderTimeline && !active?.hideTimeline && (
-          <View style={styles.timeline}>{renderTimeline(toolProps)}</View>
-        )}
-
-        <View style={styles.bottom}>
-          {active ? (
-            <Animated.View key={active.id} entering={FadeInDown.duration(180)} style={styles.panel}>
-              <View style={[styles.panelHeader, { paddingHorizontal: theme.spacing }]}>
-                <IconButton icon="close" label={strings.cancelTool(toolLabel(active))} onPress={cancel} />
-                <Text
-                  accessibilityRole="header"
-                  style={[styles.panelTitle, { color: theme.colors.text, fontSize: theme.fontSize + 1 }]}
+          <View style={styles.bottom}>
+            {active ? (
+              <Animated.View key={active.id} entering={FadeInDown.duration(180)} style={styles.panel}>
+                <View style={[styles.panelHeader, { paddingHorizontal: theme.spacing }]}>
+                  <IconButton icon="close" label={strings.cancelTool(toolLabel(active))} onPress={cancel} />
+                  <Text
+                    accessibilityRole="header"
+                    style={[styles.panelTitle, { color: theme.colors.text, fontSize: theme.fontSize + 1 }]}
+                  >
+                    {toolLabel(active)}
+                  </Text>
+                  <IconButton
+                    icon="check"
+                    label={strings.applyTool(toolLabel(active))}
+                    onPress={close}
+                    accent
+                  />
+                </View>
+                <View style={styles.panelBody}>
+                  <active.Panel {...toolProps} />
+                </View>
+              </Animated.View>
+            ) : (
+              <Animated.View entering={FadeIn.duration(180)}>
+                <ScrollView
+                  horizontal
+                  showsHorizontalScrollIndicator={false}
+                  contentContainerStyle={[styles.toolBar, { paddingHorizontal: 24 }]}
                 >
-                  {toolLabel(active)}
-                </Text>
-                <IconButton
-                  icon="check"
-                  label={strings.applyTool(toolLabel(active))}
-                  onPress={close}
-                  accent
-                />
-              </View>
-              <View style={styles.panelBody}>
-                <active.Panel {...toolProps} />
-              </View>
-            </Animated.View>
-          ) : (
-            <Animated.View entering={FadeIn.duration(180)}>
-              <ScrollView
-                horizontal
-                showsHorizontalScrollIndicator={false}
-                contentContainerStyle={[styles.toolBar, { paddingHorizontal: 24 }]}
-              >
-                {available.map((tool) =>
-                  slots?.renderToolButton ? (
-                    <Slot
-                      key={tool.id}
-                      render={slots.renderToolButton}
-                      props={{ tool, label: toolLabel(tool), onPress: () => open(tool) }}
-                    />
-                  ) : (
-                    <ToolButton key={tool.id} tool={tool} onPress={() => open(tool)} />
-                  ),
-                )}
-              </ScrollView>
-            </Animated.View>
-          )}
-        </View>
+                  {available.map((tool) =>
+                    slots?.renderToolButton ? (
+                      <Slot
+                        key={tool.id}
+                        render={slots.renderToolButton}
+                        props={{ tool, label: toolLabel(tool), onPress: () => open(tool) }}
+                      />
+                    ) : (
+                      <ToolButton key={tool.id} tool={tool} onPress={() => open(tool)} />
+                    ),
+                  )}
+                </ScrollView>
+              </Animated.View>
+            )}
+          </View>
+        </BehindSheet>
         {children}
       </View>
     </ToolStateContext.Provider>

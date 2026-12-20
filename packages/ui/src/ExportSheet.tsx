@@ -1,4 +1,4 @@
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View, type ViewProps } from 'react-native';
 import { Text } from './text';
 import Animated, { FadeIn, FadeOut, SlideInDown, SlideOutDown } from 'react-native-reanimated';
 import { useInsets } from './insets';
@@ -80,8 +80,22 @@ const styles = StyleSheet.create({
   percent: { fontVariant: ['tabular-nums'] },
   bar: { height: 6, borderRadius: 3, overflow: 'hidden' },
   fill: { height: 6, borderRadius: 3 },
+  behind: { flex: 1 },
   cancel: { height: 48, borderRadius: 24, alignItems: 'center', justifyContent: 'center' },
 });
+
+// The screen under a sheet: hidden from screen readers while the sheet is up, since touches cannot reach it either.
+export function BehindSheet({ hidden, children }: { hidden: boolean; children: ViewProps['children'] }) {
+  return (
+    <View
+      style={styles.behind}
+      accessibilityElementsHidden={hidden}
+      importantForAccessibility={hidden ? 'no-hide-descendants' : 'auto'}
+    >
+      {children}
+    </View>
+  );
+}
 
 export function SavingSheet() {
   return <ExportSheet title={useStrings().saving} />;

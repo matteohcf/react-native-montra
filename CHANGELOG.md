@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- While an export or save sheet was up, a screen reader could still reach the editor behind it, including Cancel and Undo. The editor is now hidden from screen readers until the sheet closes.
 - Italian and French: the close button and Undo had the same label ("Annulla", "Annuler"), so a screen reader could not tell them apart. Undo now reads "Annulla modifica" and "Annuler la modification".
 - At the largest system text sizes the Save label overflowed its button and the tool labels ran into each other. Text now grows up to 1.3× by default; the new `maxFontScale` theme token changes the cap (0 removes it).
 - Closing an editor while a tool was open asked "Discard your edits?" even when nothing had changed. It now asks only when there is something to lose.

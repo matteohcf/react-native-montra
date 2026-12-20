@@ -14,7 +14,7 @@ import {
 import { SourceGate } from './chrome';
 import { Cropper, type CropperProps } from './Cropper';
 import { IconButton, Slot, TopBar, type TopBarSlotProps } from './EditorShell';
-import { SavingSheet } from './ExportSheet';
+import { BehindSheet, SavingSheet } from './ExportSheet';
 import { useBackHandler } from './useBackHandler';
 import { useInsets } from './insets';
 import { MontraThemeProvider, useMontraTheme, useStrings, type ThemeOverrides } from './theme';
@@ -138,42 +138,44 @@ function ImageCropperBody({
         style,
       ]}
     >
-      {renderTopBar ? <Slot render={renderTopBar} props={topBar} /> : <TopBar {...topBar} />}
+      <BehindSheet hidden={!!busy}>
+        {renderTopBar ? <Slot render={renderTopBar} props={topBar} /> : <TopBar {...topBar} />}
 
-      <View style={styles.stage}>
-        <Cropper
-          editor={editor}
-          info={info}
-          aspect={aspect}
-          shape={shape}
-          renderHandle={renderHandle}
-          style={styles.cropper}
-        />
-      </View>
+        <View style={styles.stage}>
+          <Cropper
+            editor={editor}
+            info={info}
+            aspect={aspect}
+            shape={shape}
+            renderHandle={renderHandle}
+            style={styles.cropper}
+          />
+        </View>
 
-      <View style={styles.bottomBar}>
-        {rotate ? (
-          <View style={styles.row}>
-            <IconButton icon="rotateLeft" label={strings.rotateCcw} onPress={() => editor.rotate('ccw')} />
-            <IconButton icon="flipH" label={strings.flipHShort} onPress={() => editor.flip('h')} />
-          </View>
-        ) : (
-          <View />
-        )}
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={strings.resetCrop}
-          accessibilityState={{ disabled: !changed }}
-          disabled={!changed}
-          onPress={editor.reset}
-          hitSlop={8}
-          style={({ pressed }) => [styles.reset, { opacity: !changed ? 0.35 : pressed ? 0.6 : 1 }]}
-        >
-          <Text style={{ color: theme.colors.text, fontSize: theme.fontSize, fontWeight: '600' }}>
-            {strings.reset}
-          </Text>
-        </Pressable>
-      </View>
+        <View style={styles.bottomBar}>
+          {rotate ? (
+            <View style={styles.row}>
+              <IconButton icon="rotateLeft" label={strings.rotateCcw} onPress={() => editor.rotate('ccw')} />
+              <IconButton icon="flipH" label={strings.flipHShort} onPress={() => editor.flip('h')} />
+            </View>
+          ) : (
+            <View />
+          )}
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={strings.resetCrop}
+            accessibilityState={{ disabled: !changed }}
+            disabled={!changed}
+            onPress={editor.reset}
+            hitSlop={8}
+            style={({ pressed }) => [styles.reset, { opacity: !changed ? 0.35 : pressed ? 0.6 : 1 }]}
+          >
+            <Text style={{ color: theme.colors.text, fontSize: theme.fontSize, fontWeight: '600' }}>
+              {strings.reset}
+            </Text>
+          </Pressable>
+        </View>
+      </BehindSheet>
       {busy && <SavingSheet />}
     </View>
   );
