@@ -1,7 +1,7 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { ActivityIndicator, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 import { Text } from './text';
-import { useInsets } from './insets';
+import { screenPadding, useInsets } from './insets';
 import {
   fromNative,
   probe,
@@ -87,11 +87,7 @@ export function StatusScreen({
   const insets = useInsets();
   return (
     <View
-      style={[
-        styles.screen,
-        { backgroundColor: theme.colors.background, paddingTop: insets.top, paddingBottom: insets.bottom },
-        style,
-      ]}
+      style={[styles.screen, { backgroundColor: theme.colors.background, ...screenPadding(insets) }, style]}
     >
       <View style={[styles.bar, { paddingHorizontal: theme.spacing }]}>
         {onCancel && <IconButton icon="close" label={strings.cancel} onPress={onCancel} />}

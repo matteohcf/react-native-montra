@@ -16,7 +16,7 @@ import { Cropper, type CropperProps } from './Cropper';
 import { IconButton, Slot, TopBar, type TopBarSlotProps } from './EditorShell';
 import { BehindSheet, SavingSheet } from './ExportSheet';
 import { useBackHandler } from './useBackHandler';
-import { useInsets } from './insets';
+import { screenPadding, useInsets } from './insets';
 import { MontraThemeProvider, useMontraTheme, useStrings, type ThemeOverrides } from './theme';
 import { useEditor, type Editor } from './useEditor';
 import { useAlive } from './useAlive';
@@ -132,11 +132,7 @@ function ImageCropperBody({
 
   return (
     <View
-      style={[
-        styles.screen,
-        { backgroundColor: theme.colors.background, paddingTop: insets.top, paddingBottom: insets.bottom },
-        style,
-      ]}
+      style={[styles.screen, { backgroundColor: theme.colors.background, ...screenPadding(insets) }, style]}
     >
       <BehindSheet hidden={!!busy}>
         {renderTopBar ? <Slot render={renderTopBar} props={topBar} /> : <TopBar {...topBar} />}

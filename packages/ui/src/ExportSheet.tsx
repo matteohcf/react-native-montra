@@ -33,6 +33,8 @@ export function ExportSheet({ title, progress, onCancel }: ExportSheetProps) {
             borderTopLeftRadius: theme.radiusLarge * 1.5,
             borderTopRightRadius: theme.radiusLarge * 1.5,
             paddingBottom: insets.bottom + 16,
+            paddingLeft: insets.left + 24,
+            paddingRight: insets.right + 24,
           },
         ]}
       >

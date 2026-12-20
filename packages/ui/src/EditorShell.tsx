@@ -12,7 +12,7 @@ import { BehindSheet } from './ExportSheet';
 import { Text } from './text';
 import Animated, { FadeIn, FadeInDown } from 'react-native-reanimated';
 import { useBackHandler } from './useBackHandler';
-import { useInsets } from './insets';
+import { screenPadding, useInsets } from './insets';
 import { type EditProject, type MediaInfo } from '@react-native-montra/core';
 import { Icon, type IconName } from './icons';
 import { useHaptics, useMontraTheme, useStrings } from './theme';
@@ -173,11 +173,7 @@ export function EditorShell({
   return (
     <ToolStateContext.Provider value={store}>
       <View
-        style={[
-          styles.screen,
-          { backgroundColor: theme.colors.background, paddingTop: insets.top, paddingBottom: insets.bottom },
-          style,
-        ]}
+        style={[styles.screen, { backgroundColor: theme.colors.background, ...screenPadding(insets) }, style]}
       >
         <BehindSheet hidden={!!busy}>
           {slots?.renderTopBar ? <Slot render={slots.renderTopBar} props={topBar} /> : <TopBar {...topBar} />}
