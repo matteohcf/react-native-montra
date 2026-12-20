@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.1.5
 
 - Android probe: anamorphic video (non-square pixels, e.g. 1440×1080 shown at 16:9) reported its stored width, so the editor and exports squeezed it to 4:3. The width is now the display width, as on iOS.
 - Android trim of an anamorphic video failed with "Transcoding is required … but MP4 edit list trimming is enabled". Media3 has to re-encode such a track; the trim now retries as a re-encode.

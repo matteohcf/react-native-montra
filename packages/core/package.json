@@ -1,6 +1,6 @@
 {
   "name": "@react-native-montra/core",
-  "version": "0.1.4",
+  "version": "0.1.5",
   "description": "Headless video and photo editing engine for React Native (trim, crop, rotate, export) on native platform encoders.",
   "main": "src/index.ts",
   "types": "src/index.ts",
