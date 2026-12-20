@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.1.4
 
 - Probe: H.264 in the High 10, High 4:2:2 and High 4:4:4 profiles (some cameras, screen recorders, lossless encodes) fails with "no decoder for h264 High 10 on this device" and the like. On iOS such a file used to pass the probe and then show black frames; on Android it failed at the first frame.
 - Android probe: audio is checked by codec, not by sample rate, so a video with 96 kHz AAC is no longer turned down. An unrecognized video codec is named as such instead of "video/unknown".
