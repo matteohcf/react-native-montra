@@ -333,7 +333,8 @@ export function useVideoThumbs(items: Item[]): Record<string, string> {
 }
 
 const styles = StyleSheet.create({
-  header: { marginBottom: 8 },
+  // Items run left to right in every layout direction, like the timeline, so the arrows and a drag agree with it.
+  header: { marginBottom: 8, direction: 'ltr' },
   strip: { paddingTop: 8 },
   thumbSlot: { position: 'absolute', left: 0, top: 0, width: THUMB, height: THUMB },
   thumb: { width: THUMB, height: THUMB, borderWidth: 2, overflow: 'hidden' },
