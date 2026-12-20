@@ -104,7 +104,8 @@ const styles = StyleSheet.create({
   column: { gap: 12 },
   row: { flexDirection: 'row', justifyContent: 'center', gap: 8 },
   chip: { height: 36, paddingHorizontal: 16, borderRadius: 18, justifyContent: 'center' },
-  quality: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 },
+  // The arrows point at less and more, so they keep their sides in a right-to-left layout.
+  quality: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, direction: 'ltr' },
   qualityText: { minWidth: 110, textAlign: 'center', fontWeight: '600', fontVariant: ['tabular-nums'] },
   step: { width: 36, height: 36, alignItems: 'center', justifyContent: 'center' },
 });

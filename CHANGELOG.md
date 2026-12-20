@@ -6,6 +6,7 @@
 - Android carousel: the accessibility tree listed the thumbnails last to first, so a screen reader stepped through them backwards. Each one now sits at its own layout position, which keeps that order the one shown, before and after a reorder.
 - Carousel in a right-to-left layout: the strip ran left to right while the Previous and Next arrows were mirrored, so Next moved the selection the wrong way and the strip sat at the far edge. The strip and its arrows now run left to right in every direction, like the timeline.
 - Trim in a right-to-left layout: Start sat on the right and End on the left, opposite their handles on the timeline. The row now runs left to right like the timeline.
+- Format in a right-to-left layout: the quality arrows sat mirrored and pointed at the value instead of away from it. They keep less on the left and more on the right.
 - Android: a camera DNG (an iPhone ProRAW photo) showed sideways in the photo editor, the crop tool and the carousel strip; the saved file was upright. Images Android's viewer cannot orient are now shown through the export path.
 
 ## 0.1.3
