@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Probe: H.264 in the High 10, High 4:2:2 and High 4:4:4 profiles (some cameras, screen recorders, lossless encodes) fails with "no decoder for h264 High 10 on this device" and the like. On iOS such a file used to pass the probe and then show black frames; on Android it failed at the first frame.
+- Android probe: audio is checked by codec, not by sample rate, so a video with 96 kHz AAC is no longer turned down. An unrecognized video codec is named as such instead of "video/unknown".
+- Codec names: H.263 reads `h263` on Android (was `3gpp`) and Motion JPEG reads `mjpeg` on iOS (was `jpeg`).
 - Android in landscape: the navigation bar sat over the Save button, the end of the timeline and the export sheet, because only the top and bottom safe-area insets were applied. Editors, the cropper and the export sheet now keep clear of side insets too.
 - While an export or save sheet was up, a screen reader could still reach the editor behind it, including Cancel and Undo. The editor is now hidden from screen readers until the sheet closes.
 - Italian and French: the close button and Undo had the same label ("Annulla", "Annuler"), so a screen reader could not tell them apart. Undo now reads "Annulla modifica" and "Annuler la modification".

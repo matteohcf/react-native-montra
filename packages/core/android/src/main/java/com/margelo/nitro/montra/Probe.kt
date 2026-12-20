@@ -1,5 +1,6 @@
 package com.margelo.nitro.montra
 
+import android.media.MediaCodecInfo
 import android.media.MediaCodecList
 import android.net.Uri
 import android.media.MediaExtractor
@@ -153,15 +154,44 @@ object Probe {
         !info.isEncoder && info.supportedTypes.any { it.equals(mime, ignoreCase = true) }
       }
     if (!decodable || !format.containsKey(MediaFormat.KEY_WIDTH) || !format.containsKey(MediaFormat.KEY_HEIGHT)) {
-      throw MontraException(UNSUPPORTED_FORMAT, "no decoder for $mime on this device")
+      val name = if (mime == "video/unknown") "an unknown video codec" else mime
+      throw MontraException(UNSUPPORTED_FORMAT, "no decoder for $name on this device")
+    }
+    if (mime == MediaFormat.MIMETYPE_VIDEO_AVC) avcProfileWithoutDecoder(format)?.let {
+      throw MontraException(UNSUPPORTED_FORMAT, "no decoder for h264 $it on this device")
     }
   }
 
+  // Phone decoders read 8-bit 4:2:0 H.264; the 10-bit, 4:2:2 and 4:4:4 profiles fail at the first frame,
+  // after the clip is already in the editor. The profile is the byte after the SPS NAL header in csd-0.
+  private fun avcProfileWithoutDecoder(format: MediaFormat): String? {
+    val sps = format.getByteBuffer("csd-0") ?: return null
+    val bytes = ByteArray(sps.remaining()).also { sps.duplicate().get(it) }
+    val header = (0 until bytes.size - 1).firstOrNull { (bytes[it].toInt() and 0x1f) == 7 && (it == 0 || bytes[it - 1].toInt() == 1) }
+      ?: return null
+    val (name, profile) = when (bytes[header + 1].toInt() and 0xff) {
+      110 -> "High 10" to MediaCodecInfo.CodecProfileLevel.AVCProfileHigh10
+      122 -> "High 4:2:2" to MediaCodecInfo.CodecProfileLevel.AVCProfileHigh422
+      44, 244 -> "High 4:4:4" to MediaCodecInfo.CodecProfileLevel.AVCProfileHigh444
+      else -> return null
+    }
+    val listed = MediaCodecList(MediaCodecList.REGULAR_CODECS).codecInfos.any { info ->
+      !info.isEncoder && info.supportedTypes.any { it.equals(MediaFormat.MIMETYPE_VIDEO_AVC, ignoreCase = true) } &&
+        info.getCapabilitiesForType(MediaFormat.MIMETYPE_VIDEO_AVC).profileLevels.any { it.profile == profile }
+    }
+    return if (listed) null else name
+  }
+
   // Media3 decodes audio with the platform codecs only. Audio none of them reads (ALAC, AC-3 on most phones)
-  // would otherwise fail at export, after the user has edited the clip.
+  // would otherwise fail at export, after the user has edited the clip. By MIME, like video: declared sample
+  // rates stop at 48 kHz on many phones, yet the decoder reads 96 kHz.
   private fun ensureAudioDecoder(format: MediaFormat) {
-    if (MediaCodecList(MediaCodecList.REGULAR_CODECS).findDecoderForFormat(format) == null) {
-      throw MontraException(UNSUPPORTED_FORMAT, "no decoder for ${format.getString(MediaFormat.KEY_MIME)} on this device")
+    val mime = format.getString(MediaFormat.KEY_MIME) ?: ""
+    val decodable = MediaCodecList(MediaCodecList.REGULAR_CODECS).codecInfos.any { info ->
+      !info.isEncoder && info.supportedTypes.any { it.equals(mime, ignoreCase = true) }
+    }
+    if (!decodable) {
+      throw MontraException(UNSUPPORTED_FORMAT, "no decoder for $mime on this device")
     }
   }
 
@@ -202,6 +232,7 @@ object Probe {
     MediaFormat.MIMETYPE_VIDEO_VP9 -> "vp9"
     MediaFormat.MIMETYPE_VIDEO_AV1 -> "av1"
     MediaFormat.MIMETYPE_VIDEO_MPEG4 -> "mpeg4"
+    MediaFormat.MIMETYPE_VIDEO_H263 -> "h263"
     else -> mime.removePrefix("video/")
   }
 

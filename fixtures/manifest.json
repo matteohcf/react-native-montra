@@ -221,7 +221,7 @@
     },
     {
       "file": "h264_4k_noise_keyframe.mp4",
-      "unsupported": { "android": "device" },
+      "unsupported": { "android": "device", "ios": "always" },
       "expect": {
         "width": 3840,
         "height": 2160,
@@ -874,6 +874,171 @@
       "expect": {
         "width": 718,
         "height": 1278,
+        "rotation": 0,
+        "videoCodec": "h264",
+        "hasAudio": true,
+        "isHDR": false,
+        "fps": 30,
+        "durationMs": 2000,
+        "durationToleranceMs": 100
+      }
+    },
+    {
+      "file": "phone_rot180.mp4",
+      "expect": {
+        "width": 1280,
+        "height": 720,
+        "uprightWidth": 1280,
+        "uprightHeight": 720,
+        "rotation": 180,
+        "videoCodec": "h264",
+        "hasAudio": true,
+        "isHDR": false,
+        "fps": 30,
+        "durationMs": 2000,
+        "durationToleranceMs": 100
+      },
+      "displayRotation": 180
+    },
+    {
+      "file": "phone_rot270.mp4",
+      "expect": {
+        "width": 1280,
+        "height": 720,
+        "uprightWidth": 720,
+        "uprightHeight": 1280,
+        "rotation": 270,
+        "videoCodec": "h264",
+        "hasAudio": true,
+        "isHDR": false,
+        "fps": 30,
+        "durationMs": 2000,
+        "durationToleranceMs": 100
+      },
+      "displayRotation": 90
+    },
+    {
+      "file": "phone_h264_high10.mp4",
+      "unsupported": { "ios": "always", "android": "device" },
+      "expect": {
+        "width": 640,
+        "height": 360,
+        "rotation": 0,
+        "videoCodec": "h264",
+        "hasAudio": true,
+        "isHDR": false,
+        "fps": 30,
+        "durationMs": 2000,
+        "durationToleranceMs": 100
+      }
+    },
+    {
+      "file": "phone_h264_444.mp4",
+      "unsupported": { "ios": "always", "android": "device" },
+      "expect": {
+        "width": 640,
+        "height": 360,
+        "rotation": 0,
+        "videoCodec": "h264",
+        "hasAudio": true,
+        "isHDR": false,
+        "fps": 30,
+        "durationMs": 2000,
+        "durationToleranceMs": 100
+      }
+    },
+    {
+      "file": "phone_av1.mp4",
+      "unsupported": { "ios": "device", "android": "device" },
+      "expect": {
+        "width": 640,
+        "height": 360,
+        "rotation": 0,
+        "videoCodec": "av1",
+        "hasAudio": true,
+        "isHDR": false,
+        "fps": 30,
+        "durationMs": 2000,
+        "durationToleranceMs": 100
+      }
+    },
+    {
+      "file": "phone_mjpeg.mov",
+      "unsupported": { "android": "always" },
+      "expect": {
+        "width": 640,
+        "height": 480,
+        "rotation": 0,
+        "videoCodec": "mjpeg",
+        "hasAudio": true,
+        "isHDR": false,
+        "fps": 30,
+        "durationMs": 2000,
+        "durationToleranceMs": 100
+      }
+    },
+    {
+      "file": "phone_h263.3gp",
+      "unsupported": { "ios": "always" },
+      "expect": {
+        "width": 176,
+        "height": 144,
+        "rotation": 0,
+        "videoCodec": "h263",
+        "hasAudio": true,
+        "isHDR": false,
+        "fps": 15,
+        "durationMs": 2000,
+        "durationToleranceMs": 100
+      }
+    },
+    {
+      "file": "phone_aac_96k.mp4",
+      "expect": {
+        "width": 1280,
+        "height": 720,
+        "rotation": 0,
+        "videoCodec": "h264",
+        "hasAudio": true,
+        "isHDR": false,
+        "fps": 30,
+        "durationMs": 2000,
+        "durationToleranceMs": 100
+      }
+    },
+    {
+      "file": "phone_two_audio.mp4",
+      "expect": {
+        "width": 1280,
+        "height": 720,
+        "rotation": 0,
+        "videoCodec": "h264",
+        "hasAudio": true,
+        "isHDR": false,
+        "fps": 30,
+        "durationMs": 2000,
+        "durationToleranceMs": 100
+      }
+    },
+    {
+      "file": "phone_tiny_96x96.mp4",
+      "expect": {
+        "width": 96,
+        "height": 96,
+        "rotation": 0,
+        "videoCodec": "h264",
+        "hasAudio": true,
+        "isHDR": false,
+        "fps": 30,
+        "durationMs": 2000,
+        "durationToleranceMs": 100
+      }
+    },
+    {
+      "file": "phone_tall_720x2560.mp4",
+      "expect": {
+        "width": 720,
+        "height": 2560,
         "rotation": 0,
         "videoCodec": "h264",
         "hasAudio": true,

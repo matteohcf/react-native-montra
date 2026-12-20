@@ -27,6 +27,9 @@ enum Probe {
     if let format = formats.first, (try? await track.load(.isDecodable)) == false {
       throw montraError(.unsupportedFormat, "no decoder for \(codecName(format)) on this device")
     }
+    if let format = formats.first, let profile = h264ProfileWithoutDecoder(format) {
+      throw montraError(.unsupportedFormat, "no decoder for h264 \(profile) on this device")
+    }
     let hasAudio = !((try? await asset.loadTracks(withMediaType: .audio)) ?? []).isEmpty
 
     try await ensureSamplesReadable(asset: asset, track: track, duration: duration)
@@ -97,6 +100,21 @@ enum Probe {
     return ((degrees % 360) + 360) % 360
   }
 
+  // iOS decodes the Baseline, Main and High H.264 profiles only. Lossless x264 output is High 4:4:4 even at 4:2:0.
+  private static func h264ProfileWithoutDecoder(_ format: CMFormatDescription) -> String? {
+    guard CMFormatDescriptionGetMediaSubType(format) == kCMVideoCodecType_H264,
+      let atoms = CMFormatDescriptionGetExtension(
+        format, extensionKey: kCMFormatDescriptionExtension_SampleDescriptionExtensionAtoms) as? [String: Any],
+      let avcC = atoms["avcC"] as? Data, avcC.count > 1
+    else { return nil }
+    switch avcC[avcC.startIndex + 1] {
+    case 110: return "High 10"
+    case 122: return "High 4:2:2"
+    case 44, 244: return "High 4:4:4"
+    default: return nil
+    }
+  }
+
   private static func codecName(_ format: CMFormatDescription) -> String {
     switch CMFormatDescriptionGetMediaSubType(format) {
     case kCMVideoCodecType_H264: return "h264"
@@ -107,6 +125,7 @@ enum Probe {
     case kCMVideoCodecType_MPEG4Video: return "mpeg4"
     case kCMVideoCodecType_VP9: return "vp9"
     case kCMVideoCodecType_AV1: return "av1"
+    case kCMVideoCodecType_JPEG: return "mjpeg"
     default:
       let code = CMFormatDescriptionGetMediaSubType(format).bigEndian
       return withUnsafeBytes(of: code) { String(decoding: $0, as: UTF8.self) }.lowercased()
