@@ -101,7 +101,8 @@ export const trimTool: EditorTool = {
 };
 
 const styles = StyleSheet.create({
-  row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  // Start, end and the frame arrows sit where they are on the timeline, which runs left to right.
+  row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', direction: 'ltr' },
   edge: { alignItems: 'center', gap: 6 },
   edgeRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   caption: { fontWeight: '600', textTransform: 'uppercase', letterSpacing: 0.5 },
